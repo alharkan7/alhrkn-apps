@@ -523,7 +523,7 @@ export default function AutoLitClient({ pageId, isOwner = true }: AutoLitClientP
 
   const handleExportExcel = async () => {
     const currentResults = getCurrentExportResults();
-    const ExcelJS = (await import('exceljs')).default;
+    const ExcelJS = await import('exceljs/dist/exceljs.min.js');
     const workbook = new ExcelJS.Workbook();
     const sheet = workbook.addWorksheet('Papers');
     

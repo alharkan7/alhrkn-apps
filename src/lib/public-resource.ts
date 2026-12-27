@@ -43,11 +43,13 @@ export async function fetchPublicResource(value: string, accept = '*/*'): Promis
     const { address, family: addressFamily } = addresses[0];
     const request = url.protocol === 'https:' ? httpsRequest : httpRequest;
     const response = await new Promise<Response>((resolve, reject) => {
-      const req = request(url, {
-        agent: false,
+      const req = request({
+        hostname: address,
         family: addressFamily,
-        lookup: (_hostname, _options, done) => done(null, address, addressFamily),
-        headers: { Accept: accept, 'Accept-Encoding': 'identity' },
+        servername: family ? undefined : hostname,
+        path: url.pathname + url.search,
+        agent: false,
+        headers: { Host: url.host, Accept: accept, 'Accept-Encoding': 'identity' },
         signal,
       }, async (res) => {
         try {

@@ -1,3 +1,4 @@
+import DOMPurify from 'dompurify';
 import { DOMParser as XmlParser, XMLSerializer as XmlSerializer } from '@xmldom/xmldom';
 import type { Element as XmlElement } from '@xmldom/xmldom';
 
@@ -101,7 +102,11 @@ export function sanitizeSvg(input: string, allowPartial = false): string {
 
   // The HTML parser balances incomplete markup during client-side streaming.
   if (allowPartial && typeof window !== 'undefined') {
-    const partial = new DOMParser().parseFromString(extracted, 'text/html').querySelector('svg');
+    const fragment = DOMPurify.sanitize(extracted, {
+      USE_PROFILES: { svg: true, svgFilters: true },
+      RETURN_DOM_FRAGMENT: true,
+    });
+    const partial = fragment?.querySelector('svg');
     if (!partial) throw new Error('No valid <svg> element found in model output');
     extracted = new XMLSerializer().serializeToString(partial);
   }
