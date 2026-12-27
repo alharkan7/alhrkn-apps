@@ -1,3 +1,4 @@
+import { fetchPublicResource, isVercelBlobUrl } from '@/lib/public-resource';
 import { GoogleGenerativeAI } from '@/lib/google-ai-proxy';
 import { NextRequest, NextResponse } from 'next/server';
 // Import the sample text
@@ -299,9 +300,9 @@ export async function POST(request: NextRequest) {
         // instead of downloading the content and re-uploading it
         
         // Check if it's a Vercel Blob URL or other URL
-        const isVercelBlobUrl = blobUrl.includes('vercel-blob.com');
+        const isBlob = isVercelBlobUrl(blobUrl);
         
-        if (isVercelBlobUrl) {
+        if (isBlob) {
           // Use the remote file reference capability of Gemini API
           // This avoids downloading and re-uploading the PDF
           messageParts = [
@@ -315,7 +316,7 @@ export async function POST(request: NextRequest) {
           ];
         } else {
           // For non-Vercel Blob URLs, fall back to the download method
-          const pdfResponse = await fetch(blobUrl);
+          const pdfResponse = await fetchPublicResource(blobUrl, 'application/pdf');
           if (!pdfResponse.ok) {
             throw new Error(`Failed to download PDF: ${pdfResponse.status} ${pdfResponse.statusText}`);
           }
@@ -569,6 +570,6 @@ async function fetchPdfMarkdownAndUpdateDb(mindmapId: string, pdfUrl: string) {
       console.warn(`[Background] Jina Reader failed for mindmap ${mindmapId} (URL: ${pdfUrl}): ${jinaResponse.status} ${jinaResponse.statusText}. Response: ${errorText.substring(0, 200)}`);
     }
   } catch (jinaError: any) {
-    console.error(`[Background] Error calling Jina Reader or updating DB for mindmap ${mindmapId} (URL: ${pdfUrl}):`, jinaError.message);
+    console.error('[Background] Error calling Jina Reader or updating DB:', { mindmapId, error: jinaError.message });
   }
 }

@@ -1,3 +1,4 @@
+import { htmlToText } from '@/lib/html-text';
 "use client";
 
 // Types kept simple here to avoid cross-file coupling
@@ -173,7 +174,7 @@ export function extractListItemText(item: any): string {
             return String(item.title).trim();
         } else if (item.html) {
             // Handle HTML content by stripping tags
-            return String(item.html).replace(/<[^>]*>/g, '').trim();
+            return htmlToText(String(item.html)).trim();
         } else if (item.markdown) {
             return String(item.markdown).trim();
         } else {
@@ -278,7 +279,7 @@ export function convertToMarkdown(data: any): string {
         
         // Handle potential EditorJS specific patterns
         // Remove any remaining HTML tags that we don't handle
-        result = result.replace(/<[^>]*>/g, '');
+        result = htmlToText(result);
         
         // Clean up any double spaces that might be left after tag removal
         result = result.replace(/\s+/g, ' ').trim();
@@ -333,7 +334,7 @@ export function convertToPlainText(data: any): string {
     // Helper function to strip HTML tags for plain text
     const stripHtmlTags = (text: string): string => {
         if (!text) return '';
-        return text.replace(/<[^>]*>/g, '');
+        return htmlToText(text);
     };
     
     return data.blocks.map((block: any) => {

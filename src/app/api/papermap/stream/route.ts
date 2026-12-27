@@ -1,3 +1,4 @@
+import { fetchPublicResource, isVercelBlobUrl } from '@/lib/public-resource';
 import { GoogleGenerativeAI } from '@/lib/google-ai-proxy';
 import { NextRequest } from 'next/server';
 import { db } from '@/db';
@@ -152,14 +153,14 @@ export async function POST(request: NextRequest) {
             } else if (blobUrl) {
                 overviewPrompt = `${QUICK_OVERVIEW_PROMPT}\n\nAnalyze this PDF and create a quick overview mindmap with just the main topics.`;
 
-                if (blobUrl.includes('vercel-blob.com')) {
+                if (isVercelBlobUrl(blobUrl)) {
                     messageParts = [
                         { text: overviewPrompt },
                         { fileData: { mimeType: "application/pdf", fileUri: blobUrl } }
                     ];
                 } else {
                     // Fetch and convert to base64 for non-Vercel URLs
-                    const pdfResponse = await fetch(blobUrl);
+                    const pdfResponse = await fetchPublicResource(blobUrl, 'application/pdf');
                     if (!pdfResponse.ok) {
                         throw new Error(`Failed to download PDF: ${pdfResponse.status}`);
                     }

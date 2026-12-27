@@ -1,3 +1,4 @@
+import { previewUrl } from '@/lib/preview-url';
 import { FileText, Loader2 } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { useState } from 'react';
@@ -48,7 +49,9 @@ export function FilePreview({ file, isUploading, onRemove, isSent = false, inMes
         } else {
             // For other file types, download the file
             const link = document.createElement('a');
-            link.href = file.url;
+            const url = previewUrl(file.url);
+            if (!url) return;
+            link.href = url;
             link.download = file.name;
             document.body.appendChild(link);
             link.click();
@@ -94,7 +97,7 @@ export function FilePreview({ file, isUploading, onRemove, isSent = false, inMes
                     >
                         <div className="relative">
                             <img
-                                src={file.url}
+                                src={previewUrl(file.url)}
                                 alt="Preview"
                                 className={`rounded-lg object-contain ${inMessage ? 'max-h-[300px]' : 'max-h-[100px]'} ${isUploading ? 'opacity-50' : ''} transition-opacity duration-200`}
                             />

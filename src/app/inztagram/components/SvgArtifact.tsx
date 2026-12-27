@@ -219,30 +219,18 @@ export function SvgArtifact({
     const wrapper = wrapperRef.current;
     if (!wrapper || !safeSvg) return;
 
-    let root: Element | null = null;
-    if (isStreaming) {
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(safeSvg, 'text/html');
-      root = doc.querySelector('svg');
-    } else {
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(safeSvg, 'image/svg+xml');
-      const parseError = doc.querySelector('parsererror');
-      if (parseError) {
-        const detail = parseError.textContent?.trim().slice(0, 160);
-        setRenderError(detail ? `Invalid SVG markup: ${detail}` : 'Invalid SVG markup');
-        svgRootRef.current = null;
-        return;
-      }
-      root = doc.documentElement;
+    const doc = new DOMParser().parseFromString(safeSvg, 'image/svg+xml');
+    const parseError = doc.querySelector('parsererror');
+    if (parseError) {
+      if (!isStreaming) setRenderError('Invalid SVG markup');
+      return;
     }
+    const root = doc.documentElement;
 
     if (!root || root.tagName.toLowerCase() !== 'svg') {
       if (!isStreaming) setRenderError('Rendered SVG root not found');
       return;
     }
-
-    root.querySelectorAll('script, foreignObject').forEach((node) => node.remove());
 
     try {
       const svgElem = document.importNode(root, true) as unknown as SVGSVGElement;
@@ -259,12 +247,12 @@ export function SvgArtifact({
              existingRoot.setAttribute(attr.name, attr.value);
           }
         });
-        existingRoot.innerHTML = svgElem.innerHTML;
+        existingRoot.replaceChildren(...Array.from(svgElem.childNodes));
         prepareSvgForSelection(existingRoot);
         setRenderError(null);
       } else {
         // First time or recovery
-        wrapper.innerHTML = '';
+        wrapper.replaceChildren();
         wrapper.appendChild(svgElem);
         prepareSvgForSelection(svgElem);
         svgRootRef.current = svgElem;
@@ -555,7 +543,7 @@ export function SvgArtifact({
         const firstDy = tspans.length > 0 ? tspans[0].getAttribute('dy') : null;
         const firstY = tspans.length > 0 ? tspans[0].getAttribute('y') : null;
 
-        textEl.innerHTML = '';
+        textEl.replaceChildren();
         lines.forEach((line, i) => {
           const tspan = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
           tspan.textContent = line;

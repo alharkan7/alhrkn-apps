@@ -7,6 +7,7 @@
 // (no citation-count sort) and merge results round-robin so the verifier sees
 // topically-matched candidates from every source, not just heavily-cited ones.
 
+import { htmlToText } from '@/lib/html-text';
 import { generateText } from 'ai';
 import { getModel } from '@/lib/ai';
 import { jsonrepair } from 'jsonrepair';
@@ -120,7 +121,7 @@ export async function searchCrossref(query: string, perPage = 6): Promise<Academ
       year: w.issued?.['date-parts']?.[0]?.[0] ?? null,
       venue: w['container-title']?.[0] || undefined,
       citationCount: w['is-referenced-by-count'] ?? 0,
-      abstract: w.abstract ? truncate(w.abstract.replace(/<[^>]+>/g, '')) : undefined,
+      abstract: w.abstract ? truncate(htmlToText(w.abstract)) : undefined,
       doi: w.DOI || undefined,
       url: w.URL || (w.DOI ? `https://doi.org/${w.DOI}` : undefined),
       database: 'Crossref',

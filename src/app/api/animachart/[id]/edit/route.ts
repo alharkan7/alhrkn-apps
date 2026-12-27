@@ -101,7 +101,7 @@ UNSUPPORTED OPTIONS: Omit uncertain or unsupported customOptions. Never return n
           borderColor: z.union([z.string(), z.array(z.string())]).optional(),
           yAxisID: z.enum(['y', 'y1']).optional().describe("Use 'y' for the primary value axis and 'y1' for the secondary value axis when the chart has two different ranges."),
         })),
-        customOptions: z.record(z.any()).optional().describe("Advanced Chart.js configuration options to override the defaults. Will be deeply merged into the chart options."),
+        customOptions: z.record(z.string(), z.any()).optional().describe("Advanced Chart.js configuration options to override the defaults. Will be deeply merged into the chart options."),
       }),
       system: "You are an expert Chart.js JSON editing engine. Preserve all existing chart structure and dataset properties unless the user's request explicitly changes them. For pie and doughnut charts, keep one dataset with one numeric value per slice; for sector-style polarArea, keep one numeric dataset; for polygonal polar-area images with multiple overlapping filled layers, preserve one numeric dataset per layer. For radar charts, keep type 'radar', numeric datasets, and tension 0; never convert radar to line. Preserve varied radial colors as arrays. For line and area charts, preserve cornered geometry with tension 0 unless the source is visibly smooth. For mixed charts, keep type 'mixed' and explicitly retain every dataset type. For dual value ranges, use only y and y1 axis IDs and keep them on opposite sides. Never disable animation in customOptions.",
       messages: [

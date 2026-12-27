@@ -1,5 +1,6 @@
 'use client';
 
+import { htmlToText } from '@/lib/html-text';
 import React, { useMemo, useRef, useEffect } from 'react';
 import { X, Plus, FileText, FileCode, File, Download } from 'lucide-react';
 import { Edge } from 'reactflow';
@@ -204,7 +205,7 @@ export default function Sidebar({ isOpen, selectedNode, allNodes, allEdges, onCl
         text = text.replace(/<h[1-6]>/g, "\n**").replace(/<\/h[1-6]>/g, "**\n");
         text = text.replace(/<br\s*\/?>/g, "\n");
         text = text.replace(/<a href="(.*?)">(.*?)<\/a>/g, "[$2]($1)");
-        text = text.replace(/<[^>]+>/g, "");
+        text = htmlToText(text);
 
         const txt = document.createElement("textarea");
         txt.innerHTML = text;

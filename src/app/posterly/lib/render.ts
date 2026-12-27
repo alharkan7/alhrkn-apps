@@ -1,3 +1,4 @@
+import { sanitizePosterHtml } from './generator';
 import { promises as fs } from 'fs';
 import path from 'path';
 
@@ -44,7 +45,13 @@ export async function renderPoster(html: string, workDir: string, format: Poster
     const page = await browser.newPage();
     await page.setViewport({ width: 1600, height: 960, deviceScaleFactor: 1.5 });
     await page.emulateMediaType('print');
-    await page.setContent(html, { waitUntil: 'load' });
+    await page.setJavaScriptEnabled(false);
+    await page.setRequestInterception(true);
+    page.on('request', (request: import('puppeteer').HTTPRequest) => {
+      if (/^data:image\//i.test(request.url())) return request.continue();
+      return request.abort();
+    });
+    await page.setContent(sanitizePosterHtml(html), { waitUntil: 'load' });
     await page.evaluate(async () => {
       if (document.fonts?.ready) await document.fonts.ready;
     });

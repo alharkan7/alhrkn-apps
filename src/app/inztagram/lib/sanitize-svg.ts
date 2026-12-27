@@ -1,7 +1,27 @@
-/**
- * Extract and sanitize SVG markup from model output.
- * Strips scripts, event handlers, external URLs, and foreignObject HTML abuse.
- */
+import { DOMParser as XmlParser, XMLSerializer as XmlSerializer } from '@xmldom/xmldom';
+import type { Element as XmlElement } from '@xmldom/xmldom';
+
+const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
+const XLINK_NAMESPACE = 'http://www.w3.org/1999/xlink';
+const PRESENTATION_PROPERTIES = new Set([
+  'fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width', 'stroke-dasharray',
+  'stroke-dashoffset', 'stroke-linecap', 'stroke-linejoin', 'stroke-opacity', 'opacity',
+  'font-family', 'font-size', 'font-style', 'font-weight', 'letter-spacing',
+  'text-anchor', 'dominant-baseline', 'visibility', 'display', 'color',
+  'stop-color', 'stop-opacity', 'paint-order', 'transform', 'transform-origin',
+]);
+
+function safeStyle(style: string): string {
+  return style.split(';').map((declaration) => {
+    const colon = declaration.indexOf(':');
+    if (colon < 0) return '';
+    const name = declaration.slice(0, colon).trim().toLowerCase();
+    const value = declaration.slice(colon + 1).trim();
+    const fragment = /^url\(\s*#[a-z_][\w.:-]*\s*\)$/i.test(value);
+    const plainValue = /^[a-z0-9#.,()+%\s'"-]+$/i.test(value) && !/url\s*\(/i.test(value);
+    return PRESENTATION_PROPERTIES.has(name) && (fragment || plainValue) ? `${name}:${value}` : '';
+  }).filter(Boolean).join(';');
+}
 
 const ALLOWED_TAGS = new Set([
   'svg', 'g', 'defs', 'clippath', 'mask', 'pattern', 'marker', 'symbol', 'use',
@@ -14,11 +34,8 @@ const ALLOWED_TAGS = new Set([
   'fediffuselighting', 'fedisplacementmap', 'feflood', 'fefunca', 'fefuncb',
   'fefuncg', 'fefuncr', 'feimage', 'femerge', 'femergenode', 'femorphology',
   'fespecularlighting', 'fetile', 'feturbulence',
-  'image', // only if href is data: or relative; stripped if external below
+  'image',
 ]);
-
-const EVENT_ATTR = /^on/i;
-const URL_ATTRS = new Set(['href', 'xlink:href', 'src']);
 
 export function extractSvg(raw: string, allowPartial = false): string | null {
   if (!raw) return null;
@@ -37,112 +54,69 @@ export function extractSvg(raw: string, allowPartial = false): string | null {
   return match ? match[0] : null;
 }
 
-function isSafeUrl(value: string): boolean {
-  const v = value.trim().toLowerCase();
-  if (!v || v === '#') return true;
-  if (v.startsWith('#')) return true;
-  if (v.startsWith('data:image/')) return true;
-  // Allow fragment/local references only for use/href
-  if (v.startsWith('url(#')) return true;
-  return false;
+function filterElement(element: XmlElement, root = false): void {
+  for (const attribute of Array.from(element.attributes)) {
+    const name = (attribute.localName ?? attribute.name).toLowerCase();
+    const value = attribute.value.trim();
+    const fragment = /^#[a-z_][\w.:-]*$/i.test(value);
+    const raster = /^data:image\/(?:png|jpeg|gif|webp|avif);base64,[a-z0-9+/=]+$/i.test(value);
+    const keepNamespace = root && (
+      (attribute.name === 'xmlns' && value === SVG_NAMESPACE) ||
+      (attribute.name === 'xmlns:xlink' && value === XLINK_NAMESPACE)
+    );
+    if (keepNamespace) continue;
+    if (attribute.name === 'style') {
+      const style = safeStyle(value);
+      if (style) attribute.value = style;
+      else element.removeAttributeNode(attribute);
+      continue;
+    }
+    const remove = name.startsWith('on') ||
+      (attribute.namespaceURI !== null && attribute.namespaceURI !== XLINK_NAMESPACE) ||
+      (attribute.namespaceURI === XLINK_NAMESPACE && name !== 'href') ||
+      ((name === 'href' || name === 'src') && !fragment && !(element.localName === 'image' && raster)) ||
+      (name !== 'href' && name !== 'src' && /url\s*\(/i.test(value) &&
+        !/^url\(\s*#[a-z_][\w.:-]*\s*\)$/i.test(value));
+    if (remove) element.removeAttributeNode(attribute);
+  }
+
+  for (const child of Array.from(element.childNodes)) {
+    if (child.nodeType === 1) {
+      const nested = child as XmlElement;
+      if (nested.prefix || (nested.namespaceURI && nested.namespaceURI !== SVG_NAMESPACE) ||
+          !ALLOWED_TAGS.has((nested.localName ?? nested.tagName).toLowerCase())) {
+        element.removeChild(child);
+      } else {
+        filterElement(nested);
+      }
+    } else if (child.nodeType !== 3 && child.nodeType !== 4) {
+      element.removeChild(child);
+    }
+  }
 }
 
-/**
- * Lightweight SVG sanitizer without full DOM (works on server and client).
- */
 export function sanitizeSvg(input: string, allowPartial = false): string {
-  const extracted = extractSvg(input, allowPartial);
-  if (!extracted) {
-    throw new Error('No valid <svg> element found in model output');
+  let extracted = extractSvg(input, allowPartial);
+  if (!extracted) throw new Error('No valid <svg> element found in model output');
+
+  // The HTML parser balances incomplete markup during client-side streaming.
+  if (allowPartial && typeof window !== 'undefined') {
+    const partial = new DOMParser().parseFromString(extracted, 'text/html').querySelector('svg');
+    if (!partial) throw new Error('No valid <svg> element found in model output');
+    extracted = new XMLSerializer().serializeToString(partial);
   }
 
-  // Remove script/style/foreignObject blocks entirely (self-closing and paired)
-  let svg = extracted
-    .replace(/<script\b[\s\S]*?<\/script>/gi, '')
-    .replace(/<script\b[^>]*\/>/gi, '')
-    .replace(/<\/?script\b[^>]*>/gi, '')
-    .replace(/<foreignObject\b[\s\S]*?<\/foreignObject>/gi, '')
-    .replace(/<foreignObject\b[^>]*\/>/gi, '')
-    .replace(/<!--[\s\S]*?-->/g, '');
-
-  const SVG_TAG_MAP: Record<string, string> = {
-    clippath: 'clipPath', textpath: 'textPath', lineargradient: 'linearGradient',
-    radialgradient: 'radialGradient', fedropshadow: 'feDropShadow', fegaussianblur: 'feGaussianBlur',
-    feoffset: 'feOffset', feblend: 'feBlend', fecolormatrix: 'feColorMatrix',
-    fecomponenttransfer: 'feComponentTransfer', fecomposite: 'feComposite', feconvolvematrix: 'feConvolveMatrix',
-    fediffuselighting: 'feDiffuseLighting', fedisplacementmap: 'feDisplacementMap', feflood: 'feFlood',
-    fefunca: 'feFuncA', fefuncb: 'feFuncB', fefuncg: 'feFuncG', fefuncr: 'feFuncR',
-    feimage: 'feImage', femerge: 'feMerge', femergenode: 'feMergeNode', femorphology: 'feMorphology',
-    fespecularlighting: 'feSpecularLighting', fetile: 'feTile', feturbulence: 'feTurbulence',
-  };
-
-  // Strip disallowed tags (keep content of unknown wrappers removed entirely for safety)
-  svg = svg.replace(/<\/?([a-zA-Z0-9:-]+)(\s[^>]*)?>/g, (full, tagName: string, attrs = '') => {
-    const tag = tagName.toLowerCase();
-    const isClosing = full.startsWith('</');
-    if (!ALLOWED_TAGS.has(tag)) {
-      return '';
-    }
-    
-    const correctTagName = SVG_TAG_MAP[tag] || tagName;
-
-    if (isClosing) {
-      return `</${correctTagName}>`;
-    }
-
-    const selfClosing = /\/\s*>$/.test(full);
-    const cleanedAttrs = sanitizeAttributes(attrs);
-    return selfClosing ? `<${correctTagName}${cleanedAttrs} />` : `<${correctTagName}${cleanedAttrs}>`;
-  });
-
-  // Ensure xmlns present on root
-  if (!/\sxmlns\s*=/.test(svg)) {
-    svg = svg.replace(/<svg\b/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+  const doc = new XmlParser({ onError(level, message) {
+    if (level !== 'warning') throw new Error(message);
+  } }).parseFromString(extracted, 'image/svg+xml');
+  const root = doc.documentElement;
+  if (!root || root.tagName.toLowerCase() !== 'svg' ||
+      (root.namespaceURI && root.namespaceURI !== SVG_NAMESPACE)) {
+    throw new Error('Invalid SVG document');
   }
-
-  return svg.trim();
-}
-
-function sanitizeAttributes(attrString: string): string {
-  if (!attrString || !attrString.trim()) return '';
-
-  const result: string[] = [];
-  // Match attr="..." | attr='...' | attr=bare | boolean attr
-  const re = /([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>/]+)))?/g;
-  let match: RegExpExecArray | null;
-  while ((match = re.exec(attrString)) !== null) {
-    const name = match[1];
-    if (!name || name === '/') continue;
-    const lower = name.toLowerCase();
-    if (EVENT_ATTR.test(lower)) continue;
-    if (lower === 'style') {
-      // Allow limited style but block url( and expression
-      const val = match[2] ?? match[3] ?? match[4] ?? '';
-      if (/url\s*\(|expression\s*\(|javascript:/i.test(val)) continue;
-      result.push(`${name}="${escapeAttr(val)}"`);
-      continue;
-    }
-    const rawVal = match[2] ?? match[3] ?? match[4];
-    if (rawVal === undefined) {
-      // boolean attribute
-      result.push(name);
-      continue;
-    }
-    if (URL_ATTRS.has(lower) || lower.endsWith(':href')) {
-      if (!isSafeUrl(rawVal)) continue;
-    }
-    if (/javascript:/i.test(rawVal)) continue;
-    result.push(`${name}="${escapeAttr(rawVal)}"`);
-  }
-  return result.length ? ' ' + result.join(' ') : '';
-}
-
-function escapeAttr(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+  filterElement(root, true);
+  root.setAttribute('xmlns', SVG_NAMESPACE);
+  return new XmlSerializer().serializeToString(root);
 }
 
 export function parseJsonLoose(responseText: string): any {

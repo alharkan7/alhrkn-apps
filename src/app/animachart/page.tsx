@@ -1,5 +1,6 @@
 "use client";
 
+import { previewUrl } from '@/lib/preview-url';
 import { useState } from "react";
 import { AppsHeader } from '@/components/apps-header';
 import AppsFooter from '@/components/apps-footer';
@@ -199,7 +200,7 @@ export default function AnimaChartPage() {
                 </div>
               ) : (
                 <div className="relative flex min-h-[230px] items-center justify-center overflow-hidden rounded-2xl border border-black/[0.07] bg-black/[0.025] p-4 dark:border-white/[0.08] dark:bg-white/[0.035]">
-                  <img src={imagePreview} alt="Chart preview" className="max-h-[310px] w-auto max-w-full rounded-xl object-contain shadow-sm" />
+                  <img src={previewUrl(imagePreview)} alt="Chart preview" className="max-h-[310px] w-auto max-w-full rounded-xl object-contain shadow-sm" />
                   <Button variant="ghost" size="icon" className="absolute right-3 top-3 size-8 rounded-xl border border-black/[0.07] bg-white/90 text-black/55 shadow-sm hover:bg-white hover:text-black dark:border-white/[0.09] dark:bg-[#252523]/90 dark:text-white/55 dark:hover:bg-[#292927] dark:hover:text-white" onClick={clearFile} disabled={loading} aria-label="Remove chart image">
                     <X className="size-4" />
                   </Button>

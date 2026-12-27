@@ -349,7 +349,11 @@ export async function POST(req: NextRequest) {
     let keywordData: KeywordExtractionResponse;
     if (searchQuery && typeof searchQuery === 'string' && searchQuery.trim().length > 0) {
       // Use provided search query; derive keywords heuristically
-      const derivedKeywords = searchQuery.split(/\s+AND\s+/i).map(s => s.trim()).filter(Boolean);
+      const derivedKeywords = searchQuery.trim().split(/\s+/).reduce<string[]>((terms, word) => {
+        if (word.toLowerCase() === 'and') terms.push('');
+        else terms[terms.length - 1] += (terms[terms.length - 1] ? ' ' : '') + word;
+        return terms;
+      }, ['']).filter(Boolean);
       keywordData = { keywords: derivedKeywords, searchQuery };
     } else {
       if (!text || typeof text !== 'string') {

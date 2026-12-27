@@ -1,7 +1,8 @@
+import { htmlToText } from '@/lib/html-text';
 // Convert HTML content to plain text by stripping tags
 export function stripHtmlTags(html: string): string {
     if (!html) return '';
-    return html.replace(/<[^>]*>/g, '').trim();
+    return htmlToText(html).trim();
 }
 
 // Generate PDF from HTML content

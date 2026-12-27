@@ -1,5 +1,6 @@
 'use client';
 
+import { previewUrl } from '@/lib/preview-url';
 import * as React from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
@@ -40,7 +41,7 @@ export function ImageModal({ isOpen, onClose, imageUrl, altText }: ImageModalPro
           <div className="relative w-full h-full flex items-center justify-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={imageUrl}
+              src={previewUrl(imageUrl)}
               alt={altText || 'Full screen preview'}
               className="max-w-full max-h-full object-contain"
             />

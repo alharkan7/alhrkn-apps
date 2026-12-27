@@ -1,3 +1,4 @@
+import { htmlToText } from '@/lib/html-text';
 import { NextResponse } from 'next/server';
 import { GoogleGenerativeAI, SchemaType } from '@/lib/google-ai-proxy';
 import { Paper } from '@/app/auto-lit/shared';
@@ -219,7 +220,7 @@ export async function POST(req: Request) {
           const data = await res.json();
           
           return (data.message?.items || []).map((work: any) => {
-            let abstract = work.abstract ? work.abstract.replace(/<[^>]+>/g, '') : 'No abstract available.';
+            let abstract = work.abstract ? htmlToText(work.abstract) : 'No abstract available.';
             return {
               id: `crossref-${work.DOI}`,
               title: work.title?.[0] || 'Untitled',
