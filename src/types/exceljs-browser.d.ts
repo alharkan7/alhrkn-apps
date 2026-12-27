@@ -1,3 +1,4 @@
 declare module 'exceljs/dist/exceljs.min.js' {
-  export { Workbook } from 'exceljs';
+  const ExcelJS: Pick<typeof import('exceljs'), 'Workbook'>;
+  export default ExcelJS;
 }
