@@ -1,3 +1,4 @@
+import { fetchPublicResource, isVercelBlobUrl, parsePublicResourceUrl } from '@/lib/public-resource';
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { mindmaps } from '@/db/schema';
@@ -29,7 +30,7 @@ export async function GET(request: NextRequest) {
 
     // Attempt to perform basic URL validation
     try {
-      new URL(url);
+      parsePublicResourceUrl(url);
     } catch (e) {
       return NextResponse.json(
         { error: "Invalid URL format" },
@@ -42,7 +43,7 @@ export async function GET(request: NextRequest) {
     // OPTIMIZATION: Fast path for Vercel Blob URLs
     // If the URL is already a Vercel Blob URL, we can just return it directly
     // since it's already accessible and CORS-friendly
-    if (url.includes('vercel-blob.com')) {
+    if (isVercelBlobUrl(url)) {
       console.log('URL is a Vercel Blob URL, returning directly without downloading');
       return NextResponse.json({
         success: true,
@@ -80,13 +81,7 @@ export async function GET(request: NextRequest) {
  */
 async function handlePdfUrl(url: string) {
   // Fetch the PDF
-  const response = await fetch(url, {
-    method: 'GET',
-    headers: {
-      'Accept': 'application/pdf',
-    },
-    // Use Node.js native fetch - no CORS issues on server
-  });
+  const response = await fetchPublicResource(url, 'application/pdf');
 
   // Check for successful response
   if (!response.ok) {
@@ -169,7 +164,7 @@ async function handleWebUrl(url: string, mindmapId?: string) {
           .where(eq(mindmaps.id, mindmapId));
         console.log(`[Proxy] Updated mindmap ${mindmapId} with parsed content from Jina.`);
       } catch (dbError) {
-        console.error(`[Proxy] Failed to update mindmap ${mindmapId}:`, dbError);
+        console.error('[Proxy] Failed to update mindmap:', { mindmapId, error: dbError });
       }
     }
     

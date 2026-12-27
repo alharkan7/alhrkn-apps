@@ -1,3 +1,4 @@
+import sanitizeHtml from 'sanitize-html';
 import { generateText } from 'ai';
 import path from 'path';
 import { getModel } from '@/lib/ai';
@@ -58,18 +59,41 @@ function stripCodeFence(value: string): string {
   return start >= 0 ? candidate.slice(start).trim() : candidate;
 }
 
-function removeScripts(value: string): string {
-  return value
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
-    .replace(/\s+on[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-    .replace(/javascript:/gi, '');
-}
+const POSTER_CSP = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">`;
 
-/** Remove editor-only attributes and unsafe executable markup before persistence. */
+/** Keep layout markup and styles, and remove executable and interactive markup before storage. */
 export function sanitizePosterHtml(value: string): string {
-  return removeScripts(value)
-    .replace(/\s+(?:contenteditable|data-posterly-editing)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-    .replace(/<style\b[^>]*data-posterly-editor[^>]*>[\s\S]*?<\/style>/gi, '');
+  const html = sanitizeHtml(value, {
+    allowedTags: [...sanitizeHtml.defaults.allowedTags, 'html', 'head', 'body', 'title', 'style', 'img', 'figure', 'figcaption'],
+    allowedAttributes: {
+      '*': ['class', 'id', 'style', 'lang', 'dir', 'aria-*', 'data-poster-root'],
+      a: [],
+      img: ['alt', 'width', 'height', 'src'],
+      td: ['colspan', 'rowspan'],
+      th: ['colspan', 'rowspan', 'scope'],
+      style: ['data-posterly-layout-fix', 'data-posterly-editor'],
+    },
+    allowedSchemes: ['data'],
+    allowProtocolRelative: false,
+    allowVulnerableTags: true, // Styles are isolated by the CSP and headless renderer.
+    exclusiveFilter: (frame) => frame.tag === 'style' && 'data-posterly-editor' in frame.attribs,
+    transformTags: {
+      img(tagName, attribs) {
+        if (!/^data:image\/(?:png|jpeg|gif|webp|avif);base64,[a-z0-9+/=]+$/i.test(attribs.src ?? '')) {
+          delete attribs.src;
+        }
+        return { tagName, attribs };
+      },
+    },
+  });
+  const documentHtml = html.trim();
+  if (!/^<html[\s>]/i.test(documentHtml)) {
+    return `<!doctype html><html><head>${POSTER_CSP}</head><body>${documentHtml}</body></html>`;
+  }
+  const secured = /<head(?:\s[^>]*)?>/i.test(documentHtml)
+    ? documentHtml.replace(/<head(?:\s[^>]*)?>/i, (head) => `${head}${POSTER_CSP}`)
+    : documentHtml.replace(/^<html[^>]*>/i, (root) => `${root}<head>${POSTER_CSP}</head>`);
+  return `<!doctype html>${secured}`;
 }
 
 const LAYOUT_FIX = `<style data-posterly-layout-fix="v4">
@@ -263,7 +287,7 @@ function fallbackHtml(sourceText: string, sourceFileName: string, style: PosterS
 
 export async function generatePosterHtml(sourceText: string, sourceFileName: string, style: PosterStyle): Promise<string> {
   const title = deriveSourceTitle(sourceText, sourceFileName);
-  if (!process.env.OPENROUTER_API_KEY) return normalizePosterHtml(fallbackHtml(sourceText, sourceFileName, style));
+  if (!process.env.OPENROUTER_API_KEY) return normalizePosterHtml(sanitizePosterHtml(fallbackHtml(sourceText, sourceFileName, style)));
 
   const system = `You are an expert scientific communication designer. Turn a supplied scientific paper into one polished, self-contained conference poster. The source is authoritative: never invent authors, numbers, methods, results, citations, or claims. Use concise source-grounded wording and preserve uncertainty. Return only complete HTML, with CSS inside one <style> tag. Do not return Markdown fences, explanations, JSON, JavaScript, external assets, external fonts, or network requests.`;
   const prompt = `Create a professional scientific poster from the paper below.
@@ -298,20 +322,20 @@ ${sourceText}`;
       temperature: 0.2,
       maxOutputTokens: 12_000,
     });
-    const html = removeScripts(stripCodeFence(result.text));
+    const html = sanitizePosterHtml(stripCodeFence(result.text));
     if (!/<(?:!doctype\s+html|html\b)/i.test(html) || !/<style\b/i.test(html)) {
       console.warn('[posterly] model returned invalid HTML; using fallback');
-      return normalizePosterHtml(fallbackHtml(sourceText, sourceFileName, style));
+      return normalizePosterHtml(sanitizePosterHtml(fallbackHtml(sourceText, sourceFileName, style)));
     }
     return normalizePosterHtml(html);
   } catch (error) {
     console.warn('[posterly] HTML generation failed; using fallback:', error);
-    return normalizePosterHtml(fallbackHtml(sourceText, sourceFileName, style));
+    return normalizePosterHtml(sanitizePosterHtml(fallbackHtml(sourceText, sourceFileName, style)));
   }
 }
 
 export function titleFromPosterHtml(html: string, fallback: string): string {
   const match = html.match(/<(?:title|h1)\b[^>]*>([\s\S]*?)<\/(?:title|h1)>/i);
-  const title = match?.[1]?.replace(/<[^>]+>/g, '').replace(/&[^;]+;/g, ' ').replace(/\s+/g, ' ').trim();
+  const title = sanitizeHtml(match?.[1] ?? '', { allowedTags: [], allowedAttributes: {} }).replace(/&[^;]+;/g, ' ').replace(/\s+/g, ' ').trim();
   return title ? truncate(title, MAX_TITLE_LENGTH) : fallback;
 }

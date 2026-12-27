@@ -1,3 +1,4 @@
+import { fetchPublicResource } from '@/lib/public-resource';
 import { GoogleGenerativeAI, SchemaType } from '@/lib/google-ai-proxy';
 import { NextRequest } from 'next/server';
 import { jsonrepair } from 'jsonrepair';
@@ -59,7 +60,7 @@ function parseModelJson(responseText: string): any {
 }
 
 async function buildPdfPart(pdfUrl: string) {
-  const pdfResponse = await fetch(pdfUrl);
+  const pdfResponse = await fetchPublicResource(pdfUrl, 'application/pdf');
   if (!pdfResponse.ok) {
     throw new Error(`Failed to download PDF: ${pdfResponse.status} ${pdfResponse.statusText}`);
   }
@@ -69,7 +70,7 @@ async function buildPdfPart(pdfUrl: string) {
 }
 
 async function buildImagePart(imageUrl: string) {
-  const imageResponse = await fetch(imageUrl);
+  const imageResponse = await fetchPublicResource(imageUrl, 'image/*');
   if (!imageResponse.ok) {
     throw new Error(`Failed to download image: ${imageResponse.status}`);
   }
@@ -191,9 +192,12 @@ If the message includes a "Selected SVG element context" section, prioritize edi
 
       if (isAutoImprove && autoImproveImage) {
          if (autoImproveImage.startsWith('data:image/')) {
-            const mimeType = autoImproveImage.match(/data:(.*?);/)?.[1] || 'image/png';
-            const base64Data = autoImproveImage.replace(/^data:image\/\w+;base64,/, '');
-            contentParts.push({ inlineData: { mimeType, data: base64Data } });
+            const delimiter = autoImproveImage.indexOf(';base64,');
+            const mimeType = autoImproveImage.slice(5, delimiter);
+            if (delimiter < 0 || !/^image\/(?:png|jpeg|webp|gif|avif)$/.test(mimeType)) {
+               return Response.json({ error: 'Unsupported image data URL' }, { status: 400 });
+            }
+            contentParts.push({ inlineData: { mimeType, data: autoImproveImage.slice(delimiter + 8) } });
          } else {
             contentParts.push(await buildImagePart(autoImproveImage));
          }

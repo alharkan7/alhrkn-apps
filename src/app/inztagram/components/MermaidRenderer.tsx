@@ -1,3 +1,4 @@
+import DOMPurify from 'dompurify';
 import React, { useEffect, useRef, useState } from 'react';
 import mermaid from 'mermaid';
 import { Card, CardContent } from '@/components/ui/card';
@@ -90,23 +91,20 @@ export const MermaidRenderer: React.FC<MermaidRendererProps> = ({ code, diagramT
         mermaid.initialize({
             startOnLoad: false,
             theme: diagramTheme as any,
-            securityLevel: 'loose',
+            securityLevel: 'strict',
             flowchart: {
-                htmlLabels: true,
+                htmlLabels: false,
             },
         });
 
         if (containerRef.current) {
             const id = `mermaid-${Math.random().toString(36).substr(2, 9)}`;
             const graphDefinition = getRenderableCode(code, diagramType);
-            containerRef.current.innerHTML = ""; // Clear previous
-            const hasHtmlTags = /<[^>]+>/.test(graphDefinition);
-            const fallbackDefinition = hasHtmlTags
-                ? graphDefinition.replace(/<[^>]*>/g, '')
-                : graphDefinition;
-            const renderCandidates = hasHtmlTags
-                ? [graphDefinition, fallbackDefinition]
-                : [graphDefinition];
+            containerRef.current.replaceChildren();
+            const definitionText = new DOMParser().parseFromString(graphDefinition, 'text/html').body.textContent ?? '';
+            const renderCandidates = definitionText === graphDefinition
+                ? [graphDefinition]
+                : [graphDefinition, definitionText];
 
             const tryRender = async () => {
                 let lastError: unknown = null;
@@ -114,7 +112,12 @@ export const MermaidRenderer: React.FC<MermaidRendererProps> = ({ code, diagramT
                     try {
                         const { svg } = await mermaid.render(`${id}-${i}`, renderCandidates[i]);
                         if (containerRef.current) {
-                            containerRef.current.innerHTML = svg;
+                            const fragment = DOMPurify.sanitize(svg, {
+                                USE_PROFILES: { svg: true, svgFilters: true },
+                                RETURN_DOM_FRAGMENT: true,
+                            });
+                            if (!fragment) throw new Error('Mermaid output is unavailable');
+                            containerRef.current.replaceChildren(fragment);
                             setTimeout(() => {
                                 const svgElem = containerRef.current?.querySelector('svg');
                                 if (svgElem) {

@@ -1,3 +1,4 @@
+import { fetchPublicResource } from '@/lib/public-resource';
 import { GoogleGenerativeAI, SchemaType } from '@/lib/google-ai-proxy';
 import { NextRequest } from 'next/server';
 import { DIAGRAM_TYPES } from '../../inztagram/components/diagram-types';
@@ -69,7 +70,7 @@ function parseModelJson(responseText: string): any {
 }
 
 async function buildPdfPart(pdfUrl: string) {
-  const pdfResponse = await fetch(pdfUrl);
+  const pdfResponse = await fetchPublicResource(pdfUrl, 'application/pdf');
   if (!pdfResponse.ok) {
     throw new Error(`Failed to download PDF: ${pdfResponse.status} ${pdfResponse.statusText}`);
   }

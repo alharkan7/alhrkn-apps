@@ -123,7 +123,7 @@ export async function getAppActivities(app: string, range: string, userId: strin
           SELECT id, user_id, title, created_at, 'draft' as type, query_id FROM outliner_drafts
         ) t
         LEFT JOIN auth.users u ON t.user_id = u.id
-        ${whereClause.replace(/t\./g, 't.')}
+        ${whereClause}
         ORDER BY t.created_at DESC
         LIMIT ${limit} OFFSET ${offset}
       `;

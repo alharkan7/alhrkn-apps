@@ -1,3 +1,4 @@
+import { fetchPublicResource } from '@/lib/public-resource';
 import { GoogleGenerativeAI } from '@/lib/google-ai-proxy';
 import { GoogleAIFileManager } from '@/lib/google-ai-proxy';
 import { NextRequest } from 'next/server';
@@ -141,7 +142,7 @@ async function uploadBase64ToGemini(base64String: string, mimeType: string, file
 
 // Add this helper function
 async function fetchAsBase64(url: string): Promise<string> {
-    const response = await fetch(url);
+    const response = await fetchPublicResource(url);
     if (!response.ok) throw new Error(`Failed to fetch from url: ${response.statusText}`);
     const arrayBuffer = await response.arrayBuffer();
     return Buffer.from(arrayBuffer).toString('base64');

@@ -1,3 +1,4 @@
+import { fetchPublicResource, isVercelBlobUrl } from '@/lib/public-resource';
 import { GoogleGenerativeAI } from '@/lib/google-ai-proxy';
 import { NextRequest } from 'next/server';
 import { db } from '@/db';
@@ -161,14 +162,14 @@ Include page numbers for each node where the content is found.
 
 Generate nodes NOW (one JSON per line, starting with root):`;
 
-                if (blobUrl.includes('vercel-blob.com')) {
+                if (isVercelBlobUrl(blobUrl)) {
                     messageParts = [
                         { text: fullPrompt },
                         { fileData: { mimeType: "application/pdf", fileUri: blobUrl } }
                     ];
                 } else {
                     // Fetch and convert to base64 for non-Vercel URLs
-                    const pdfResponse = await fetch(blobUrl);
+                    const pdfResponse = await fetchPublicResource(blobUrl, 'application/pdf');
                     if (!pdfResponse.ok) {
                         throw new Error(`Failed to download PDF: ${pdfResponse.status}`);
                     }

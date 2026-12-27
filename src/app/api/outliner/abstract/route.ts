@@ -31,14 +31,16 @@ async function fetchAbstractFromOpenAlex(paperId: string): Promise<AbstractRespo
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
       // Clean the paper ID - remove any URL prefixes
-      const cleanId = paperId.replace(/^https?:\/\/openalex\.org\//, '');
-      const workUrl = `${OPENALEX_API}/works/${cleanId}`;
+      const workUrl = new URL(OPENALEX_API);
+      workUrl.pathname = `/works/${encodeURIComponent(paperId)}`;
       
       const params = new URLSearchParams({
         select: 'id,title,abstract_inverted_index'
       });
 
-      const response = await fetch(`${workUrl}?${params}`, {
+      workUrl.search = params.toString();
+      const response = await fetch(workUrl, {
+        redirect: 'error',
         headers: {
           'User-Agent': 'alhrkn-outliner/1.0 (https://github.com/alharkan7; mailto:alharkan7@gmail.com)',
           'From': 'alharkan7@gmail.com'
@@ -145,7 +147,10 @@ export async function POST(req: NextRequest) {
     const body: AbstractRequest = await req.json();
     const { paperId } = body;
 
-    if (!paperId || typeof paperId !== 'string') {
+    const id = typeof paperId === 'string'
+      ? /^(?:https?:\/\/openalex\.org\/)?(W[0-9]+)$/i.exec(paperId.trim())?.[1]
+      : undefined;
+    if (!id) {
       return new Response(JSON.stringify({ 
         error: 'Missing or invalid "paperId" parameter' 
       }), {
@@ -157,7 +162,7 @@ export async function POST(req: NextRequest) {
     // Add small delay to prevent rapid-fire requests
     await new Promise(resolve => setTimeout(resolve, 200));
     
-    const abstractData = await fetchAbstractFromOpenAlex(paperId);
+    const abstractData = await fetchAbstractFromOpenAlex(id);
 
     await logOutlinerEvent(user.id, 'abstract', body, JSON.stringify(abstractData));
 
