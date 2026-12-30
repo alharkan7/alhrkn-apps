@@ -102,7 +102,7 @@ export default async function PrimerIdPage({ params }: { params: Promise<{ id: s
 
   return (
     <Suspense fallback={<div className="flex min-h-[60vh] items-center justify-center text-muted-foreground">Loading...</div>}>
-      <div data-primer-font={fontOption} className="contents">
+      <div data-primer-default-font={fontOption} className="contents">
         <PrimerLessonView
           id={primer.id}
           title={primer.title}

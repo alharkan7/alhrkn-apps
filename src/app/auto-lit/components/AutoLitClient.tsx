@@ -578,15 +578,15 @@ export default function AutoLitClient({ pageId, isOwner = true }: AutoLitClientP
     >
       <div className="p-5 space-y-6">
         <div className="space-y-4">
-          <h4 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-black/42 dark:text-white/40">
+          <h4 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
             <Sparkles className="h-3.5 w-3.5" />
             AI Pipeline
           </h4>
           <div className="space-y-4">
             <div className="flex items-center justify-between group">
               <div className="space-y-1">
-                <label className={cn('text-sm font-medium text-black/75 dark:text-white/75', activeTab === 'context' && 'text-black/40 dark:text-white/38')}>Query Optimizer</label>
-                <p className="text-[11px] leading-4 text-black/42 dark:text-white/40">
+                <label className={cn('text-sm font-medium text-muted-foreground', activeTab === 'context' && 'text-muted-foreground')}>Query Optimizer</label>
+                <p className="text-[11px] leading-4 text-muted-foreground">
                   {activeTab === 'context' ? 'Required for Context Search' : 'Rewrite input to strict Boolean logic'}
                 </p>
               </div>
@@ -599,8 +599,8 @@ export default function AutoLitClient({ pageId, isOwner = true }: AutoLitClientP
             </div>
             <div className="flex items-center justify-between group">
               <div className="space-y-1">
-                <label className="text-sm font-medium text-black/75 dark:text-white/75">AI Reviewer</label>
-                <p className="text-[11px] leading-4 text-black/42 dark:text-white/40">Evaluate and rank fetched papers</p>
+                <label className="text-sm font-medium text-muted-foreground">AI Reviewer</label>
+                <p className="text-[11px] leading-4 text-muted-foreground">Evaluate and rank fetched papers</p>
               </div>
               <Switch
                 checked={aiReview}
@@ -614,7 +614,7 @@ export default function AutoLitClient({ pageId, isOwner = true }: AutoLitClientP
         <div className="h-px w-full bg-black/[0.06] dark:bg-white/[0.08]"></div>
 
         <div className="space-y-4">
-          <h4 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-black/42 dark:text-white/40">
+          <h4 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
             <Database className="h-3.5 w-3.5" />
             Databases
           </h4>
@@ -625,7 +625,7 @@ export default function AutoLitClient({ pageId, isOwner = true }: AutoLitClientP
                   id={`db-${key}`} 
                   checked={value} 
                   onCheckedChange={(c) => setDatabases(prev => ({...prev, [key]: !!c}))} 
-                  className="border-black/20 data-[state=checked]:border-[#191918] data-[state=checked]:bg-[#191918] dark:border-white/20 dark:data-[state=checked]:border-[#f2f2ef] dark:data-[state=checked]:bg-[#f2f2ef] dark:data-[state=checked]:text-[#191918]"
+                  className="border-black/20 data-[state=checked]:border-[#191918] data-[state=checked]:bg-[#191918] dark:border-white/20 dark:data-[state=checked]:border-[#f2f2ef] dark:data-[state=checked]:bg-[#f2f2ef] dark:data-[state=checked]:text-foreground"
                 />
                 <label htmlFor={`db-${key}`} className="cursor-pointer text-sm font-medium text-black/65 transition-colors hover:text-black dark:text-white/62 dark:hover:text-white">
                   {key === 'semanticScholar' ? 'Semantic Scholar' : key === 'openalex' ? 'OpenAlex' : 'Crossref'}
@@ -648,30 +648,19 @@ export default function AutoLitClient({ pageId, isOwner = true }: AutoLitClientP
   const currentSortLabel = sortOptions.find((o) => o.value === sortBy)?.label ?? 'Sort by: Score'
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-[#f7f7f5] font-sans text-[#191918] dark:bg-[#10100f] dark:text-[#f2f2ef]">
+    <div className="relative flex min-h-dvh flex-col overflow-x-hidden bg-background font-sans text-foreground">
       
-      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(255,255,255,0.98),rgba(247,247,245,0.72)_44%,rgba(238,239,235,0.82)_100%)] dark:bg-[radial-gradient(circle_at_50%_35%,rgba(37,37,34,0.72),rgba(16,16,15,1)_62%)]" />
-        <div className="absolute inset-0 opacity-[0.3] [background-image:radial-gradient(rgba(25,25,24,0.18)_0.7px,transparent_0.7px)] [background-size:18px_18px] [mask-image:linear-gradient(to_bottom,black,transparent_82%)] dark:opacity-[0.13] dark:[background-image:radial-gradient(rgba(255,255,255,0.35)_0.7px,transparent_0.7px)]" />
-        {!pageId && (
-          <motion.div
-            className="absolute left-1/2 top-[34%] h-72 w-72 -translate-x-1/2 rounded-full bg-blue-400/[0.065] blur-3xl dark:bg-blue-500/[0.075]"
-            animate={prefersReducedMotion ? undefined : { scale: [1, 1.07, 1], opacity: [0.4, 0.65, 0.4] }}
-            transition={prefersReducedMotion ? undefined : { duration: 10, repeat: Infinity, ease: 'easeInOut' }}
-          />
-        )}
-      </div>
 
       <AutoLitHistorySidebar />
 
       {/* --- Top Navigation --- */}
-      <div className="fixed left-0 right-0 top-0 z-50 border-b border-black/[0.06] bg-[#f7f7f5]/80 backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#10100f]/80">
+      <div className="fixed left-0 right-0 top-0 z-50 bg-background">
         <AppsHeader
           leftButton={
             <Button
               variant="ghost"
               size="icon"
-              className="sidebar-toggle size-9 rounded-xl text-black/60 hover:bg-black/[0.06] hover:text-black dark:text-white/60 dark:hover:bg-white/[0.08] dark:hover:text-white"
+              className="sidebar-toggle"
               onClick={() => window.dispatchEvent(new Event('toggleAutoLitHistorySidebar'))}
               aria-label="Open search history"
             >
@@ -682,7 +671,7 @@ export default function AutoLitClient({ pageId, isOwner = true }: AutoLitClientP
             <Link
               href="/auto-lit"
               title="Back to Auto Lit"
-              className="inline-flex items-center text-sm font-semibold tracking-[-0.01em] text-[#191918] transition-opacity hover:opacity-65 dark:text-[#f2f2ef]"
+              className="inline-flex items-center text-sm font-semibold tracking-[-0.01em] text-foreground transition-opacity hover:opacity-65"
             >
               Auto Lit
             </Link>
@@ -704,12 +693,12 @@ export default function AutoLitClient({ pageId, isOwner = true }: AutoLitClientP
         {!pageId && (
           <section className="mx-auto mb-6 max-w-3xl text-center sm:mb-7">
             <motion.div
-               initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+               initial={false}
                animate={{ opacity: 1, y: 0 }}
                transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
             >
-              <h1 className="text-balance text-[2.5rem] font-semibold leading-[1.2] tracking-[-0.05em] sm:text-5xl sm:leading-[1]">
-                Search Scientific Literature
+              <h1 className="app-title text-balance">
+                Search scientific literature
               </h1>
             </motion.div>
           </section>
@@ -724,8 +713,6 @@ export default function AutoLitClient({ pageId, isOwner = true }: AutoLitClientP
         >
           {!pageId && (
             <>
-              <div className="absolute -inset-px rounded-[25px] bg-gradient-to-b from-black/[0.09] to-black/[0.03] dark:from-white/[0.13] dark:to-white/[0.04]" />
-              <div className="absolute inset-x-8 -bottom-5 h-14 rounded-full bg-black/[0.08] blur-2xl dark:bg-black/40" />
             </>
           )}
           
@@ -739,7 +726,7 @@ export default function AutoLitClient({ pageId, isOwner = true }: AutoLitClientP
           {pageId ? (
             /* --- COMPACT SEARCH BAR (Results Page) --- */
             <div
-              className={`relative flex items-center gap-1.5 overflow-hidden rounded-full border bg-white/85 p-1.5 pr-2 shadow-md backdrop-blur-2xl transition-all duration-200 dark:bg-[#1b1b19]/85 ${isDragging && activeTab === 'context' ? 'ring-2 ring-primary border-primary' : ''}`}
+              className={`relative flex items-center gap-1.5 overflow-hidden rounded-full border bg-card p-1.5 pr-2 transition-colors duration-200 focus-within:border-muted-foreground ${isDragging && activeTab === 'context' ? 'ring-2 ring-primary border-primary' : ''}`}
               onDragOver={handleDragOver}
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
@@ -756,19 +743,21 @@ export default function AutoLitClient({ pageId, isOwner = true }: AutoLitClientP
               {/* Keyword/Context Toggle (Icons Only) */}
               <div className="flex bg-muted/50 rounded-full border p-1 shrink-0">
                 <button
+                  aria-pressed={activeTab === 'keywords'}
                   onClick={() => setActiveTab('keywords')}
-                  className={`relative p-2 rounded-full transition-all ${activeTab === 'keywords' ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                  className={`relative p-2 rounded-full transition-all ${activeTab === 'keywords' ? 'text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
                   title="Keywords"
                 >
-                  {activeTab === 'keywords' && <motion.div layoutId="activeTabCompact" className="absolute inset-0 bg-background rounded-full border shadow-sm" transition={{ type: "spring", bounce: 0.2, duration: 0.6 }} />}
+                  {activeTab === 'keywords' && <motion.div layoutId="activeTabCompact" className="absolute inset-0 rounded-full bg-primary" transition={{ type: "spring", bounce: 0.2, duration: 0.6 }} />}
                   <Search className="w-4.5 h-4.5 relative z-10" />
                 </button>
                 <button
+                  aria-pressed={activeTab === 'context'}
                   onClick={() => setActiveTab('context')}
-                  className={`relative p-2 rounded-full transition-all ${activeTab === 'context' ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                  className={`relative p-2 rounded-full transition-all ${activeTab === 'context' ? 'text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
                   title="Context"
                 >
-                  {activeTab === 'context' && <motion.div layoutId="activeTabCompact" className="absolute inset-0 bg-background rounded-full border shadow-sm" transition={{ type: "spring", bounce: 0.2, duration: 0.6 }} />}
+                  {activeTab === 'context' && <motion.div layoutId="activeTabCompact" className="absolute inset-0 rounded-full bg-primary" transition={{ type: "spring", bounce: 0.2, duration: 0.6 }} />}
                   <Lightbulb className="w-4.5 h-4.5 relative z-10" />
                 </button>
               </div>
@@ -836,11 +825,11 @@ export default function AutoLitClient({ pageId, isOwner = true }: AutoLitClientP
                   onClick={handleSearch} 
                   disabled={isSearching || (!query.trim() && !attachment)} 
                   size="icon"
-                  className="rounded-full h-11 w-11 shadow-md transition-all disabled:opacity-50 shrink-0"
+                  className="size-11 shrink-0"
                 >
                   {isSearching ? (
                     <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1.5, ease: "linear" }}>
-                      <LoaderCircle className="h-5 w-5 text-amber-300" />
+                      <LoaderCircle className="h-5 w-5 text-current" />
                     </motion.div>
                   ) : (
                     <ArrowRight className="h-5 w-5 rotate-135" />
@@ -851,7 +840,7 @@ export default function AutoLitClient({ pageId, isOwner = true }: AutoLitClientP
           ) : (
             /* --- LARGE SEARCH INTERFACE (Landing Page) --- */
             <div 
-              className={`relative overflow-hidden rounded-[24px] bg-white p-3 shadow-[0_14px_44px_rgba(25,25,24,0.09),0_2px_8px_rgba(25,25,24,0.04)] transition-[box-shadow,transform] duration-300 dark:bg-[#1b1b19] dark:shadow-[0_18px_50px_rgba(0,0,0,0.32)] sm:p-4 ${isDragging && activeTab === 'context' ? 'ring-2 ring-blue-500/40' : ''}`}
+              className={`relative overflow-hidden app-surface p-3 transition-colors duration-300 sm:p-4 ${isDragging && activeTab === 'context' ? 'ring-2 ring-blue-500/40' : ''}`}
               onDragOver={handleDragOver}
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
@@ -873,24 +862,26 @@ export default function AutoLitClient({ pageId, isOwner = true }: AutoLitClientP
                 {/* Segmented Control for Tabs */}
                 <div className="flex w-auto gap-0.5 rounded-xl border border-black/[0.065] bg-black/[0.035] p-1 dark:border-white/[0.08] dark:bg-white/[0.045]">
                   <button
-                    onClick={() => setActiveTab('keywords')}
+                    aria-pressed={activeTab === 'keywords'}
+                  onClick={() => setActiveTab('keywords')}
                     className={`relative rounded-lg px-3 py-1.5 text-xs font-medium transition-colors duration-200 sm:px-3.5 ${
-                      activeTab === 'keywords' ? 'text-white dark:text-[#191918]' : 'text-black/42 hover:text-black/70 dark:text-white/40 dark:hover:text-white/70'
+                      activeTab === 'keywords' ? 'text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
                     }`}
                   >
                     {activeTab === 'keywords' && (
-                      <motion.div layoutId="activeTab" className="absolute inset-0 rounded-lg bg-[#191918] shadow-[0_2px_7px_rgba(25,25,24,0.18)] dark:bg-[#f2f2ef] dark:shadow-[0_2px_8px_rgba(0,0,0,0.28)]" transition={{ type: 'spring', stiffness: 440, damping: 34 }} />
+                      <motion.div layoutId="activeTab" className="absolute inset-0 rounded-lg bg-primary" transition={{ type: 'spring', stiffness: 440, damping: 34 }} />
                     )}
                     <span className="relative z-10">Keywords</span>
                   </button>
                   <button
-                    onClick={() => setActiveTab('context')}
+                    aria-pressed={activeTab === 'context'}
+                  onClick={() => setActiveTab('context')}
                     className={`relative rounded-lg px-3 py-1.5 text-xs font-medium transition-colors duration-200 sm:px-3.5 ${
-                      activeTab === 'context' ? 'text-white dark:text-[#191918]' : 'text-black/42 hover:text-black/70 dark:text-white/40 dark:hover:text-white/70'
+                      activeTab === 'context' ? 'text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
                     }`}
                   >
                     {activeTab === 'context' && (
-                      <motion.div layoutId="activeTab" className="absolute inset-0 rounded-lg bg-[#191918] shadow-[0_2px_7px_rgba(25,25,24,0.18)] dark:bg-[#f2f2ef] dark:shadow-[0_2px_8px_rgba(0,0,0,0.28)]" transition={{ type: 'spring', stiffness: 440, damping: 34 }} />
+                      <motion.div layoutId="activeTab" className="absolute inset-0 rounded-lg bg-primary" transition={{ type: 'spring', stiffness: 440, damping: 34 }} />
                     )}
                     <span className="relative z-10">Context</span>
                   </button>
@@ -921,7 +912,7 @@ export default function AutoLitClient({ pageId, isOwner = true }: AutoLitClientP
                     {activeTab === 'keywords' ? (
                       <Input 
                         placeholder="e.g. attention mechanism, transformers, neuroscience..." 
-                        className="h-auto min-h-[92px] border-none bg-transparent px-2 py-3 text-[17px] leading-7 text-[#191918] shadow-none placeholder:text-black/27 focus-visible:ring-0 focus-visible:ring-offset-0 dark:text-[#f2f2ef] dark:placeholder:text-white/25 sm:px-3 sm:text-lg"
+                        className="h-auto min-h-[92px] border-none bg-transparent px-2 py-3 text-[17px] leading-7 text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0 sm:px-3 sm:text-lg"
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         onFocus={handleInteract}
@@ -934,7 +925,7 @@ export default function AutoLitClient({ pageId, isOwner = true }: AutoLitClientP
                         {/* <Quote className="absolute left-2 top-2 h-6 w-6 text-muted-foreground/20" /> */}
                         <Textarea 
                           placeholder="Paste your abstract, research proposal, or brain dump here."
-                          className="min-h-[92px] max-h-[180px] resize-none border-none bg-transparent px-2 py-3 text-[17px] leading-7 text-[#191918] shadow-none placeholder:text-black/27 focus-visible:ring-0 focus-visible:ring-offset-0 dark:text-[#f2f2ef] dark:placeholder:text-white/25 sm:px-3 sm:text-lg"
+                          className="min-h-[92px] max-h-[180px] resize-none border-none bg-transparent px-2 py-3 text-[17px] leading-7 text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0 sm:px-3 sm:text-lg"
                           value={query}
                           onChange={(e) => setQuery(e.target.value)}
                           onFocus={handleInteract}
@@ -992,12 +983,12 @@ export default function AutoLitClient({ pageId, isOwner = true }: AutoLitClientP
                   onClick={handleSearch} 
                   disabled={isSearching || (!query.trim() && !attachment)} 
                   size="lg"
-                  className="group h-10 rounded-xl bg-[#191918] px-4 font-semibold text-white shadow-[0_2px_8px_rgba(25,25,24,0.16)] transition-all hover:-translate-y-px hover:bg-black hover:shadow-[0_5px_14px_rgba(25,25,24,0.2)] disabled:translate-y-0 disabled:opacity-30 dark:bg-[#f2f2ef] dark:text-[#191918] dark:hover:bg-white"
+                  className="group h-11 px-4"
                 >
                   {isSearching ? (
                     <span className="flex items-center gap-3">
                       <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1.5, ease: "linear" }}>
-                        <LoaderCircle className="h-5 w-5 text-amber-300" />
+                        <LoaderCircle className="h-5 w-5 text-current" />
                       </motion.div>
                       Synthesizing...
                     </span>
@@ -1014,36 +1005,16 @@ export default function AutoLitClient({ pageId, isOwner = true }: AutoLitClientP
           )}
         </motion.section>
 
-        {/* --- Results Loading Skeleton (While Searching) --- */}
         {isSearching && pageId && (
-          <motion.div 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="flex flex-col items-center justify-center py-20 space-y-6"
-          >
-            <motion.div 
-              animate={{ rotate: 360 }} 
-              transition={{ repeat: Infinity, duration: 1.5, ease: "linear" }}
-              className="relative"
-            >
-              <div className="absolute inset-0 rounded-full bg-black/5 blur-xl dark:bg-white/5"></div>
-              <LoaderCircle className="relative z-10 h-12 w-12 text-[#191918]/70 dark:text-[#f2f2ef]/70" />
-            </motion.div>
-            <h3 className="text-base sm:text-xl font-medium text-muted-foreground animate-pulse text-center">Extracting from Scientific Databases...</h3>
-          </motion.div>
+          <p role="status" className="flex items-center gap-2 py-8 text-sm text-muted-foreground">
+            <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> Searching scientific databases…
+          </p>
         )}
 
-        {/* --- Error Message --- */}
         {searchError && !isSearching && (
-          <div className="w-full max-w-5xl mx-auto px-4 mt-8">
-            <div className="bg-destructive/10 border border-destructive/20 text-destructive rounded-2xl p-6 flex flex-col items-center justify-center text-center space-y-3">
-              <div className="bg-destructive/20 p-3 rounded-full">
-                <X className="h-6 w-6" />
-              </div>
-              <h3 className="font-semibold text-lg">Search Failed</h3>
-              <p className="text-sm opacity-90 max-w-2xl">{searchError}</p>
-            </div>
-          </div>
+          <p role="alert" className="rounded-lg border border-destructive/20 px-4 py-3 text-sm text-destructive">
+            Search failed. {searchError}
+          </p>
         )}
 
         {/* --- Results Section --- */}
@@ -1055,13 +1026,10 @@ export default function AutoLitClient({ pageId, isOwner = true }: AutoLitClientP
               transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
               className="space-y-8 relative z-20"
             >
-              <div className="flex flex-row items-center justify-between gap-4 md:gap-2 pb-4 border-b">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
                 <div className="flex items-center gap-2 md:gap-3">
-                  <h3 className="text-xl md:text-2xl font-semibold tracking-tight">
-                    <span className="md:hidden">Results</span>
-                    <span className="hidden md:inline">Curated Literature</span>
-                  </h3>
-                  <Badge variant="neutral" className="font-normal whitespace-nowrap">{results.length} Papers</Badge>
+                  <h1 className="app-title">Results</h1>
+                  <span className="text-sm text-muted-foreground">{results.length} {results.length === 1 ? 'paper' : 'papers'}</span>
                 </div>
                 
                 <div className="flex items-center gap-2 md:gap-3 self-end md:self-auto">
@@ -1148,19 +1116,19 @@ export default function AutoLitClient({ pageId, isOwner = true }: AutoLitClientP
                     transition={{ layout: { type: "spring", stiffness: 300, damping: 30 }, opacity: { delay: idx * 0.05 }, y: { delay: idx * 0.05 } }}
                     className="min-w-0 w-full"
                   >
-                    <div className="relative group rounded-3xl border border-black/[0.06] bg-white shadow-sm transition-all duration-500 hover:-translate-y-1 dark:border-white/[0.08] dark:bg-[#1b1b19]">
+                    <div className="relative border-b">
                       
                       {/* Inner Card */}
-                      <div className="relative h-full rounded-3xl p-6 sm:p-8 flex flex-col gap-5">
+                      <div className="relative flex flex-col gap-4 py-5">
 
                         <div className="flex items-start justify-between gap-6 relative z-10">
                           <div className="space-y-4 w-full min-w-0">
                             
                             <div className="flex items-center justify-between gap-3 mb-2 w-full min-w-0">
-                              <div className="flex items-center gap-2 overflow-x-auto flex-1 min-w-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-                                <Badge variant="neutral" className="text-muted-foreground hover:text-foreground rounded-full px-3 py-1 font-normal whitespace-nowrap shrink-0">{paper.year}</Badge>
-                                <Badge variant="neutral" className="text-muted-foreground hover:text-foreground rounded-full px-3 py-1 font-normal whitespace-nowrap shrink-0">{new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(paper.citations)} Citations</Badge>
-                                <Badge variant="neutral" className="text-muted-foreground hover:text-foreground rounded-full px-3 py-1 font-normal whitespace-nowrap shrink-0">{paper.source}</Badge>
+                              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                                <span>{paper.year}</span>
+                                <span>{new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(paper.citations)} citations</span>
+                                <span>{paper.source}</span>
                               </div>
                               
                               {aiReview && (
@@ -1172,7 +1140,7 @@ export default function AutoLitClient({ pageId, isOwner = true }: AutoLitClientP
                                       </Badge>
                                       {/* Tooltip */}
                                       {paper.rubrics && (
-                                        <div className="absolute top-full right-0 mt-2 w-56 rounded-xl border border-amber-500/30 bg-[#fbfbf9] p-3 text-[#191918] opacity-0 shadow-[0_16px_40px_rgba(25,25,24,0.16)] backdrop-blur-md transition-all invisible group-hover/score:opacity-100 group-hover/score:visible z-[100] dark:bg-[#1b1b19] dark:text-[#f2f2ef]">
+                                        <div className="absolute top-full right-0 mt-2 w-56 rounded-xl border border-amber-500/30 bg-[#fbfbf9] p-3 text-foreground opacity-0 shadow-[0_16px_40px_rgba(25,25,24,0.16)] backdrop-blur-md transition-all invisible group-hover/score:opacity-100 group-hover/score:visible z-[100] dark:bg-[#1b1b19]">
                                           <div className="space-y-2">
                                             {Object.entries(paper.rubrics).map(([key, value]) => (
                                               <div key={key} className="flex justify-between items-center text-xs">
@@ -1282,7 +1250,7 @@ export default function AutoLitClient({ pageId, isOwner = true }: AutoLitClientP
         </AnimatePresence>
       </main>
 
-      <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-black/[0.045] bg-[#f7f7f5]/70 py-1 text-center text-xs text-black/45 backdrop-blur-lg dark:border-white/[0.06] dark:bg-[#10100f]/70 dark:text-white/40">
+      <div className="app-footer-flow">
         <div className="flex-none">
           <AppsFooter />
         </div>

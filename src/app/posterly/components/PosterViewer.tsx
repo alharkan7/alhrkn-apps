@@ -487,10 +487,10 @@ export function PosterViewer({ id, title, status: initialStatus, initialHtml, in
               </div>
             </div>
             {exportError && <div className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-600 dark:text-red-300">{exportError}</div>}
-          </> : status === 'error' ? <div className="mx-auto mt-16 max-w-lg rounded-2xl border border-red-500/20 bg-red-500/10 p-8 text-center"><TriangleAlert className="mx-auto h-10 w-10 text-red-500" /><h2 className="mt-4 text-lg font-semibold">We couldn’t build this poster</h2><p className="mt-2 text-sm text-muted-foreground">{errorMessage || 'The generation job failed. Please try the paper again.'}</p></div> : <div className="flex min-h-[65vh] items-center justify-center rounded-2xl border bg-muted/20"><div className="text-center"><LoaderCircle className="mx-auto h-10 w-10 animate-spin text-primary" /><p className="mt-4 font-medium">Reading the paper and composing the poster</p><p className="mt-1 text-sm text-muted-foreground">This can take a minute for longer PDFs.</p></div></div>}
+          </> : status === 'error' ? <div className="mx-auto mt-16 max-w-lg rounded-2xl border border-red-500/20 bg-red-500/10 p-8 text-center"><TriangleAlert className="mx-auto h-10 w-10 text-destructive" /><h2 className="mt-4 text-lg font-semibold">We couldn’t build this poster</h2><p className="mt-2 text-sm text-muted-foreground">{errorMessage || 'The generation job failed. Please try the paper again.'}</p></div> : <div role="status" className="flex min-h-[40vh] items-center justify-center"><div className="text-center"><LoaderCircle className="mx-auto h-10 w-10 animate-spin text-primary" /><p className="mt-4 font-medium">Reading the paper and composing the poster</p><p className="mt-1 text-sm text-muted-foreground">This can take a minute for longer PDFs.</p></div></div>}
         </div>
       </main>
-      <div className="fixed bottom-0 left-0 right-0 z-40 border-t bg-background/70 py-1 text-center text-xs text-muted-foreground backdrop-blur-md"><AppsFooter /></div>
+      <div className="app-footer-flow"><AppsFooter /></div>
     </div>
   );
 }

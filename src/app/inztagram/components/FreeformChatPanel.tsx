@@ -80,7 +80,7 @@ export function FreeformChatPanel({
   return (
     <div
       className={cn(
-        'flex flex-col min-h-0 bg-card border rounded-xl shadow-lg overflow-hidden',
+        'flex flex-col min-h-0 app-surface overflow-hidden',
         minimized ? 'h-auto' : 'h-full'
       )}
     >

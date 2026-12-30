@@ -72,18 +72,16 @@ export function PosterUploader({ loading, loadingText, error, onGenerate }: Post
 
   return (
     <div className="relative mx-auto w-full max-w-2xl">
-      <div className="absolute -inset-px rounded-[25px] bg-gradient-to-b from-black/[0.09] to-black/[0.03] dark:from-white/[0.13] dark:to-white/[0.04]" />
-      <div className="absolute inset-x-8 -bottom-5 h-14 rounded-full bg-black/[0.08] blur-2xl dark:bg-black/40" />
-      <div className="relative z-10 rounded-[24px] bg-white p-3 shadow-[0_14px_44px_rgba(25,25,24,0.09),0_2px_8px_rgba(25,25,24,0.04)] transition-shadow duration-300 focus-within:shadow-[0_18px_54px_rgba(25,25,24,0.13),0_0_0_3px_rgba(6,182,212,0.08)] dark:bg-[#1b1b19] dark:shadow-[0_18px_50px_rgba(0,0,0,0.32)] sm:p-4">
+      <div className="relative z-10 app-surface p-3 transition-colors duration-200 sm:p-4">
         <div className="relative mb-3 grid grid-cols-2 gap-1 rounded-xl border border-black/[0.05] bg-black/[0.035] p-1 dark:border-white/[0.06] dark:bg-white/[0.045]">
           <span
             className={`pointer-events-none absolute bottom-1 left-1 top-1 w-[calc(50%_-_0.375rem)] rounded-lg bg-[#191918] shadow-sm transition-transform duration-300 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none dark:bg-[#f2f2ef] ${mode === 'text' ? 'translate-x-[calc(100%_+_0.25rem)]' : 'translate-x-0'}`}
             aria-hidden="true"
           />
-          <button type="button" onClick={() => setMode('file')} className={`relative z-10 flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${mode === 'file' ? 'text-white dark:text-[#191918]' : 'text-black/45 hover:text-black dark:text-white/45 dark:hover:text-white'}`}>
+          <button type="button" aria-pressed={mode === 'file'} onClick={() => setMode('file')} className={`relative z-10 flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${mode === 'file' ? 'text-primary-foreground' : 'text-black/45 hover:text-black dark:text-white/45 dark:hover:text-white'}`}>
             <Upload className="size-4" /><span>Upload</span>
           </button>
-          <button type="button" onClick={() => setMode('text')} className={`relative z-10 flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${mode === 'text' ? 'text-white dark:text-[#191918]' : 'text-black/45 hover:text-black dark:text-white/45 dark:hover:text-white'}`}>
+          <button type="button" aria-pressed={mode === 'text'} onClick={() => setMode('text')} className={`relative z-10 flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${mode === 'text' ? 'text-primary-foreground' : 'text-black/45 hover:text-black dark:text-white/45 dark:hover:text-white'}`}>
             <Type className="size-4" /><span>Paste Text</span>
           </button>
         </div>
@@ -92,7 +90,7 @@ export function PosterUploader({ loading, loadingText, error, onGenerate }: Post
           file ? (
             <div className="flex items-center gap-4 rounded-2xl border border-black/[0.07] bg-black/[0.025] p-5 dark:border-white/[0.08] dark:bg-white/[0.035]">
               <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-black/[0.055] text-black/48 dark:bg-white/[0.07] dark:text-white/48"><FileText className="size-6" /></div>
-              <div className="min-w-0 flex-1"><p className="truncate font-medium">{file.name}</p><p className="text-sm text-black/42 dark:text-white/42">{(file.size / 1024 / 1024).toFixed(2)} MB · ready to analyze</p></div>
+              <div className="min-w-0 flex-1"><p className="truncate font-medium">{file.name}</p><p className="text-sm text-muted-foreground">{(file.size / 1024 / 1024).toFixed(2)} MB · ready to analyze</p></div>
               <Button type="button" variant="ghost" size="icon" disabled={loading} onClick={() => setFile(null)} aria-label="Remove paper"><X className="h-4 w-4" /></Button>
             </div>
           ) : (
@@ -107,31 +105,32 @@ export function PosterUploader({ loading, loadingText, error, onGenerate }: Post
               <input ref={inputRef} type="file" accept={ACCEPTED_FILE_TYPES} className="hidden" onChange={(event) => chooseFile(event.target.files?.[0])} />
               <span className="mx-auto mb-4 flex size-14 items-center justify-center rounded-2xl bg-black/[0.055] text-black/45 dark:bg-white/[0.07] dark:text-white/45"><Upload className="size-6" /></span>
               <span className="block text-lg font-semibold">Drop a scientific paper here</span>
-              <span className="mt-2 block text-sm text-black/42 dark:text-white/42">PDF, Markdown, text, or HTML · up to 25 MB</span>
+              <span className="mt-2 block text-sm text-muted-foreground">PDF, Markdown, text, or HTML · up to 25 MB</span>
             </button>
           )
         ) : (
           <textarea
             value={text}
             onChange={(event) => setText(event.target.value)}
+            aria-label="Paper or abstract"
             placeholder="Paste the paper, abstract, or Markdown here…"
-            className="min-h-44 w-full resize-y rounded-2xl border border-black/[0.07] bg-transparent px-4 py-4 text-[15px] leading-relaxed outline-none transition placeholder:text-black/27 focus:border-black/18 focus:ring-2 focus:ring-black/[0.04] dark:border-white/[0.08] dark:placeholder:text-white/25 dark:focus:border-white/18 dark:focus:ring-white/[0.04] sm:min-h-48"
+            className="min-h-44 w-full resize-y rounded-2xl border border-black/[0.07] bg-transparent px-4 py-4 text-[15px] leading-relaxed outline-none transition placeholder:text-muted-foreground focus:border-black/18 focus:ring-2 focus:ring-black/[0.04] dark:border-white/[0.08] dark:focus:border-white/18 dark:focus:ring-white/[0.04] sm:min-h-48"
             disabled={loading}
           />
         )}
 
         <div className="mt-4">
-          <button type="button" disabled={loading} aria-expanded={showStyles} onClick={() => setShowStyles((value) => !value)} className="flex w-full items-center justify-between rounded-lg px-1 py-1 text-left text-xs font-medium text-black/48 hover:text-black dark:text-white/48 dark:hover:text-white">
+          <button type="button" disabled={loading} aria-expanded={showStyles} aria-controls="poster-styles" onClick={() => setShowStyles((value) => !value)} className="flex min-h-11 w-full items-center justify-between rounded-lg px-2 text-left text-sm text-muted-foreground hover:text-foreground">
             <span>Style · {POSTER_STYLES.find((option) => option.id === style)?.label}</span>
             {showStyles ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
           </button>
-          <div className={`grid transition-[grid-template-rows,opacity] duration-300 ${showStyles ? 'grid-rows-[1fr] opacity-100' : 'pointer-events-none invisible grid-rows-[0fr] opacity-0'}`} aria-hidden={!showStyles}>
+          <div id="poster-styles" inert={!showStyles} className={`grid transition-[grid-template-rows,opacity] duration-300 ${showStyles ? 'grid-rows-[1fr] opacity-100' : 'pointer-events-none invisible grid-rows-[0fr] opacity-0'}`} aria-hidden={!showStyles}>
             <div className="min-h-0 overflow-hidden">
               <div className="grid gap-2 pt-3 sm:grid-cols-2 lg:grid-cols-4">
                 {POSTER_STYLES.map((option) => {
                   const preview = STYLE_PREVIEWS[option.id];
                   return (
-                    <button key={option.id} type="button" disabled={loading} onClick={() => setStyle(option.id)} className={`relative h-20 overflow-hidden rounded-xl border p-0 text-left transition ${style === option.id ? 'border-black ring-2 ring-black/20 ring-offset-1 dark:border-white dark:ring-white/20 dark:ring-offset-[#1b1b19]' : 'border-black/10 hover:border-black/30 dark:border-white/10 dark:hover:border-white/30'}`}>
+                    <button key={option.id} type="button" disabled={loading} aria-pressed={style === option.id} onClick={() => setStyle(option.id)} className={`relative h-20 overflow-hidden rounded-xl border p-0 text-left transition ${style === option.id ? 'border-black ring-2 ring-black/20 ring-offset-1 dark:border-white dark:ring-white/20 dark:ring-offset-[#1b1b19]' : 'border-black/10 hover:border-black/30 dark:border-white/10 dark:hover:border-white/30'}`}>
                       <span className="absolute inset-0" style={{ backgroundColor: preview.backgroundColor, backgroundImage: preview.backgroundImage, backgroundSize: option.id === 'blueprint' ? '18px 18px' : undefined }} />
                       <span className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
                       <span className={`relative z-10 flex h-full items-end p-3 text-sm font-semibold ${preview.textClass}`}>{option.label}</span>
@@ -143,9 +142,9 @@ export function PosterUploader({ loading, loadingText, error, onGenerate }: Post
           </div>
         </div>
 
-        {(inputError || error) && <div className="mt-4 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-600 dark:text-red-300">{inputError || error}</div>}
+        {(inputError || error) && <div role="alert" className="mt-4 rounded-lg border border-destructive/20 px-4 py-3 text-sm text-destructive">{inputError || error}</div>}
         <div className="mt-4 flex justify-end border-t border-black/[0.055] pt-3 dark:border-white/[0.07]">
-          <Button className="group h-10 rounded-xl bg-[#191918] px-4 font-semibold text-white shadow-[0_2px_8px_rgba(25,25,24,0.16)] transition-all hover:-translate-y-px hover:bg-black hover:shadow-[0_5px_14px_rgba(25,25,24,0.2)] disabled:translate-y-0 disabled:opacity-30 dark:bg-[#f2f2ef] dark:text-[#191918] dark:hover:bg-white" disabled={loading || !ready} onClick={submit}>
+          <Button className="group h-11 px-4" disabled={loading || !ready} onClick={submit}>
             {loading ? <><span className="mr-2 size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />{loadingText}</> : <>Create<ArrowUp className="ml-1 size-4 transition-transform group-hover:-translate-y-0.5" strokeWidth={2.25} /></>}
           </Button>
         </div>

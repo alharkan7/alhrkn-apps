@@ -92,9 +92,8 @@ export const MermaidRenderer: React.FC<MermaidRendererProps> = ({ code, diagramT
             startOnLoad: false,
             theme: diagramTheme as any,
             securityLevel: 'strict',
-            flowchart: {
-                htmlLabels: false,
-            },
+            // Keep labels as SVG text so they survive SVG sanitization and export.
+            htmlLabels: false,
         });
 
         if (containerRef.current) {

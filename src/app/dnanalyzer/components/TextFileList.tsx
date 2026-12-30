@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Badge } from '@/components/ui/badge'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Play, Loader2, Check, Trash2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -141,7 +140,7 @@ const TextFileList = forwardRef<{ triggerAddFile: () => void }, TextFileListProp
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogContent className="sm:max-w-[600px]">
               <DialogHeader>
-                <DialogTitle>Add New Text Source</DialogTitle>
+                <DialogTitle>Add a text source</DialogTitle>
                 {/* <DialogDescription>
                   Enter a title and paste or type your text content. This could be a news article, blog post, or any textual content you want to analyze.
                 </DialogDescription> */}
@@ -175,7 +174,7 @@ const TextFileList = forwardRef<{ triggerAddFile: () => void }, TextFileListProp
                   Cancel
                 </Button>
                 <Button variant="secondary" onClick={handleAddFile} disabled={!newTitle.trim() || !newContent.trim()}>
-                  Add Source
+                  Add source
                 </Button>
               </DialogFooter>
             </DialogContent>
@@ -204,54 +203,45 @@ const TextFileList = forwardRef<{ triggerAddFile: () => void }, TextFileListProp
       </CardHeader>
       <CardContent className="p-3">
         {files.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-black/12 px-5 py-10 text-center dark:border-white/12">
+          <div className="rounded-lg px-3 py-8 text-center">
             <p className="font-medium">No text sources</p>
-            <p className="mt-1 text-sm text-black/42 dark:text-white/42">Use Add in the toolbar to begin.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Use Add in the toolbar to begin.</p>
           </div>
         ) : (
           <div className={cn('overflow-y-auto scrollbar-thin', variant === 'sidebar' ? 'max-h-[calc(100dvh-9.5rem)]' : 'max-h-[calc(100dvh-15rem)]')}>
             <div className="space-y-1 pr-1">
-              {[...files].reverse().map((file) => (
-                <div
-                  key={file.id}
-                  className={`cursor-pointer rounded-xl border p-3 transition-colors ${
-                    selectedFileId === file.id
-                      ? 'border-black/[0.09] bg-black/[0.07] dark:border-white/[0.11] dark:bg-white/[0.1]'
-                      : 'border-transparent bg-transparent hover:bg-black/[0.035] dark:hover:bg-white/[0.045]'
-                  }`}
-                  onClick={() => onFileSelect(file.id)}
-                >
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between mb-2">
-                        <div className="flex items-center gap-2 flex-1 min-w-0">
-                          <h3 className="font-medium text-foreground truncate">
-                            {file.title}
-                          </h3>
-                          {file.processed && (
-                            <Badge variant="neutral" className="size-5 rounded-full border-black/[0.09] bg-black/[0.045] p-0 text-black/45 dark:border-white/[0.1] dark:bg-white/[0.07] dark:text-white/45">
-                              <Check className="size-3" />
-                            </Badge>
-                          )}
-                        </div>
-                        <div className="text-xs text-muted-foreground ml-2 flex-shrink-0 flex items-center gap-1">
-                          {file.content.split(' ').filter(word => word.length > 0).length} words
-                          <Trash2
-                            className="size-3 cursor-pointer transition-colors hover:text-red-600"
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              handleDeleteClick(file)
-                            }}
-                          />
-                        </div>
-                      </div>
-                      <p className="line-clamp-1 text-xs leading-relaxed text-black/42 dark:text-white/42">
-                        {truncateText(file.content, isMobile)}
-                      </p>
-                    </div>
+              {[...files].reverse().map((file) => {
+                const selected = selectedFileId === file.id;
+                const wordCount = file.content.split(' ').filter(Boolean).length;
+                return (
+                  <div
+                    key={file.id}
+                    className={cn(
+                      'flex items-center gap-1 rounded-lg p-1 transition-colors',
+                      selected ? 'bg-muted text-foreground' : 'hover:bg-accent'
+                    )}
+                  >
+                    <button
+                      type="button"
+                      aria-pressed={selected}
+                      className="min-h-11 min-w-0 flex-1 rounded-md px-2 py-1 text-left"
+                      onClick={() => onFileSelect(file.id)}
+                    >
+                      <span className="flex items-center gap-2 text-sm font-medium">
+                        <span className="truncate">{file.title}</span>
+                        {file.processed && <><Check className="size-3.5 shrink-0" aria-hidden="true" /><span className="sr-only">Analyzed</span></>}
+                      </span>
+                      <span className="block truncate text-xs text-muted-foreground">
+                        {wordCount} {wordCount === 1 ? 'word' : 'words'} · {truncateText(file.content, isMobile)}
+                      </span>
+                    </button>
+                    <Button type="button" variant="ghost" size="icon" className="shrink-0 hover:text-destructive"
+                      aria-label={`Delete ${file.title}`} onClick={() => handleDeleteClick(file)}>
+                      <Trash2 className="size-4" aria-hidden="true" />
+                    </Button>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}

@@ -72,7 +72,7 @@ const config = {
 				sm: "calc(var(--radius) - 4px)",
 			},
 			fontFamily: {
-				sans: ['var(--font-space-grotesk)', 'system-ui', 'sans-serif'],
+				sans: ['var(--font-hanken-grotesk)', 'system-ui', 'sans-serif'],
 			},
 			keyframes: {
 				fadeIn: {

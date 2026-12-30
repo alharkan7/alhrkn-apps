@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useRef, useState } from 'react'
+import React, { useCallback, useRef, useState } from 'react'
 import TextFileList from './components/TextFileList'
 import TextDisplay from './components/TextDisplay'
 import ResultsSheet from './components/ResultsSheet'
@@ -8,6 +8,7 @@ import SettingsDialog from './components/SettingsDialog'
 import { Button } from '@/components/ui/button'
 import { ChevronLeft, Download, Save, Eye, EyeOff, Menu, Plus, X } from 'lucide-react'
 import AppsFooter from '@/components/apps-footer'
+import { useDrawerFocus } from '@/hooks/use-drawer-focus'
 import { AppsHeader } from '@/components/apps-header'
 import { useAnalyzerFunctions } from './hooks/useAnalyzerFunctions'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
@@ -16,6 +17,9 @@ export default function DNAnalyzerPage() {
   const textFileListRef = useRef<any>(null)
   const prefersReducedMotion = useReducedMotion()
   const [isSourcesOpen, setIsSourcesOpen] = useState(false)
+  const sourcesRef = useRef<HTMLElement>(null)
+  const closeSources = useCallback(() => setIsSourcesOpen(false), [])
+  useDrawerFocus(sourcesRef, isSourcesOpen, closeSources)
   const {
     // State
     files,
@@ -65,39 +69,34 @@ export default function DNAnalyzerPage() {
   } = useAnalyzerFunctions()
 
   return (
-    <div className="relative flex h-[100dvh] flex-col overflow-hidden bg-[#f3f3f0] font-sans text-[#191918] dark:bg-[#10100f] dark:text-[#f2f2ef]">
-      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_55%_0%,rgba(255,255,255,0.96),rgba(243,243,240,0.74)_48%,rgba(237,237,233,0.86)_100%)] dark:bg-[radial-gradient(circle_at_55%_0%,rgba(35,35,32,0.72),rgba(16,16,15,1)_58%)]" />
-        <div className="absolute inset-0 opacity-[0.2] [background-image:radial-gradient(rgba(25,25,24,0.17)_0.7px,transparent_0.7px)] [background-size:18px_18px] dark:opacity-[0.08] dark:[background-image:radial-gradient(rgba(255,255,255,0.35)_0.7px,transparent_0.7px)]" />
-        <motion.div
-          className="absolute left-[58%] top-16 size-72 rounded-full bg-blue-400/[0.035] blur-3xl dark:bg-blue-500/[0.045]"
-          animate={prefersReducedMotion ? undefined : { opacity: [0.25, 0.45, 0.25], scale: [1, 1.05, 1] }}
-          transition={prefersReducedMotion ? undefined : { duration: 12, repeat: Infinity, ease: 'easeInOut' }}
-        />
-      </div>
+    <div className="relative flex h-[100dvh] flex-col overflow-hidden bg-background font-sans text-foreground">
 
       <AnimatePresence>
         {isSourcesOpen && (
           <motion.button
             type="button"
-            aria-label="Close text sources"
+            tabIndex={-1}
+            aria-hidden="true"
             className="fixed inset-0 z-[54] cursor-default bg-black/15 backdrop-blur-[2px]"
             initial={prefersReducedMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            onClick={() => setIsSourcesOpen(false)}
+            onClick={closeSources}
           />
         )}
       </AnimatePresence>
       <motion.aside
-        className={`fixed left-0 top-0 z-[55] h-full w-[min(22rem,calc(100vw-2rem))] overflow-hidden border-r border-black/[0.07] bg-white shadow-[16px_0_48px_rgba(25,25,24,0.1)] dark:border-white/[0.08] dark:bg-[#191917] dark:shadow-[16px_0_54px_rgba(0,0,0,0.34)] ${isSourcesOpen ? 'pointer-events-auto' : 'pointer-events-none'}`}
+        ref={sourcesRef}
+        aria-label="Text sources"
+        inert={!isSourcesOpen}
+        className={`fixed left-0 top-0 z-[55] h-full w-[min(22rem,calc(100vw-2rem))] overflow-hidden border-r bg-card shadow-lg ${isSourcesOpen ? 'pointer-events-auto' : 'pointer-events-none'}`}
         initial={false}
         animate={{ x: isSourcesOpen ? 0 : '-100%' }}
         transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
         aria-hidden={!isSourcesOpen}
       >
-        <Button type="button" variant="ghost" size="icon" className="absolute right-3 top-3 z-10 size-8 rounded-lg text-black/45 hover:bg-black/[0.06] hover:text-black dark:text-white/45 dark:hover:bg-white/[0.07] dark:hover:text-white" onClick={() => setIsSourcesOpen(false)} aria-label="Close text sources">
+        <Button type="button" variant="ghost" size="icon" className="absolute right-3 top-3 z-10 size-8 rounded-lg text-black/45 hover:bg-black/[0.06] hover:text-black dark:text-white/45 dark:hover:bg-white/[0.07] dark:hover:text-white" onClick={closeSources} aria-label="Close text sources" data-drawer-close>
           <ChevronLeft size={16} />
         </Button>
         <TextFileList
@@ -116,27 +115,28 @@ export default function DNAnalyzerPage() {
         />
       </motion.aside>
 
-      <div className="fixed left-0 right-0 top-0 z-50 border-b border-black/[0.06] bg-[#f3f3f0]/82 backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#10100f]/82">
+      <div className="fixed left-0 right-0 top-0 z-50 bg-background">
         <AppsHeader
           leftButton={
             <Button type="button" variant="ghost" size="icon" className="size-9 rounded-xl text-black/60 hover:bg-black/[0.06] hover:text-black dark:text-white/60 dark:hover:bg-white/[0.08] dark:hover:text-white" onClick={() => setIsSourcesOpen(true)} aria-label="Open text sources">
               <Menu size={18} />
             </Button>
           }
-          title={<span className="text-sm font-semibold tracking-[-0.01em]">Discourse Analyzer</span>}
+          title="Discourse Extractor"
         />
       </div>
 
       <div className="relative z-10 flex-1 overflow-x-hidden overflow-y-auto px-2 pb-14 pt-[4.5rem] scrollbar-thin md:px-4">
-        <motion.div initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }} className="mx-auto w-full max-w-6xl">
+        <motion.div initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }} className="mx-auto w-full max-w-6xl">
           
-          <div className="mb-4 flex w-full items-center gap-1.5 overflow-x-auto rounded-2xl border border-black/[0.065] bg-white/72 p-1.5 shadow-[0_2px_10px_rgba(25,25,24,0.035)] backdrop-blur-xl scrollbar-none dark:border-white/[0.08] dark:bg-[#1a1a18]/78">
+          <div className="mb-4 flex w-full flex-wrap items-center gap-1 border-b pb-2">
               <Button
                   onClick={handleSaveToDatabase}
+                  aria-label="Save to database"
                   disabled={saving || !hasConfig}
-                  variant="secondary"
+                  variant="ghost"
                   size="sm"
-                  className="h-9 flex-shrink-0 rounded-xl border border-transparent bg-transparent px-3 text-black/55 shadow-none hover:bg-black/[0.055] hover:text-black dark:text-white/55 dark:hover:bg-white/[0.07] dark:hover:text-white"
+                  className="min-h-11 shrink-0 px-3"
               >
                   <Save className="size-4" />
                   <span className="hidden sm:inline ml-2">
@@ -145,10 +145,11 @@ export default function DNAnalyzerPage() {
               </Button>
               <Button
                   onClick={handleLoadData}
+                  aria-label="Load from database"
                   disabled={loadingData || !hasConfig}
-                  variant="secondary"
+                  variant="ghost"
                   size="sm"
-                  className="h-9 flex-shrink-0 rounded-xl border border-transparent bg-transparent px-3 text-black/55 shadow-none hover:bg-black/[0.055] hover:text-black dark:text-white/55 dark:hover:bg-white/[0.07] dark:hover:text-white"
+                  className="min-h-11 shrink-0 px-3"
               >
                   <Download className="size-4" />
                   <span className="hidden sm:inline ml-2">
@@ -157,18 +158,21 @@ export default function DNAnalyzerPage() {
               </Button>
               <Button
                   onClick={() => textFileListRef.current?.triggerAddFile()}
-                  variant="secondary"
+                  aria-label="Add text"
+                  variant="ghost"
                   size="sm"
-                  className="h-9 flex-shrink-0 rounded-xl border border-transparent bg-transparent px-3 text-black/55 shadow-none hover:bg-black/[0.055] hover:text-black dark:text-white/55 dark:hover:bg-white/[0.07] dark:hover:text-white"
+                  className="min-h-11 shrink-0 px-3"
               >
                   <Plus className="size-4" />
                   <span className="hidden sm:inline ml-2">Add</span>
               </Button>
               <Button
                   onClick={() => setShowResults(!showResults)}
-                  variant="secondary"
+                  aria-label="Analysis results"
+                  aria-pressed={showResults}
+                  variant="ghost"
                   size="sm"
-                  className={`h-9 flex-shrink-0 rounded-xl border px-3 shadow-none ${showResults ? 'border-black/[0.08] bg-black/[0.075] text-black hover:bg-black/[0.1] dark:border-white/[0.1] dark:bg-white/[0.1] dark:text-white dark:hover:bg-white/[0.14]' : 'border-transparent bg-transparent text-black/55 hover:bg-black/[0.055] hover:text-black dark:text-white/55 dark:hover:bg-white/[0.07] dark:hover:text-white'}`}
+                  className={`min-h-11 shrink-0 px-3 ${showResults ? 'bg-muted text-foreground' : ''}`}
               >
                   {showResults ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                   <span className="hidden sm:inline ml-2">
@@ -236,7 +240,7 @@ export default function DNAnalyzerPage() {
         filterSourceFile={filteredFileId ? files.find(f => f.id === filteredFileId)?.title || null : null}
       />
 
-      <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-black/[0.045] bg-[#f3f3f0]/75 py-1 text-center text-xs text-black/45 backdrop-blur-lg dark:border-white/[0.06] dark:bg-[#10100f]/75 dark:text-white/40">
+      <div className="app-footer-flow">
         <div className="flex-none">
           <AppsFooter />
         </div>

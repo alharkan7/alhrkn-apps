@@ -12,94 +12,94 @@ export interface AppConfig {
 
 export const apps: AppConfig[] = [
   {
-    name: 'Papermap',
-    icon: Waypoints,
-    slug: 'papermap',
-    description: 'Learn Anything with Interactive Mindmap',
-    type: 'academic'
-  },
-  {
     name: 'Beeblio',
     icon: BeeblioIcon,
     slug: "https://beeblio.raihankalla.id",
-    description: "Full Stack + Automatic AI Research Workspace",
+    description: "An AI workspace for research",
+    type: 'academic'
+  },
+  {
+    name: 'Papermap',
+    icon: Waypoints,
+    slug: 'papermap',
+    description: 'Explore a topic or paper with an interactive mind map',
     type: 'academic'
   },
   {
     name: 'Outliner',
     icon: Feather,
     slug: 'outliner',
-    description: 'Quickly Draft Research Paper',
+    description: 'Draft an outline for a research paper',
     type: 'academic'
   },
   {
     name: 'Auto Lit',
     icon: BookOpen,
     slug: 'auto-lit',
-    description: 'Automated Scientific Literature Search',
+    description: 'Find and review scientific papers',
     type: 'academic'
   },
   {
     name: 'Primer',
     icon: GraduationCap,
     slug: 'primer',
-    description: 'Learn Anything via Interactive Lessons',
+    description: 'Learn a topic through an interactive lesson',
     type: 'academic'
   },
   {
     name: 'Inztagram',
     icon: SquareKanban,
     slug: 'inztagram',
-    description: 'Create Any Diagram in Seconds',
+    description: 'Create diagrams from a description or PDF',
     type: 'academic'
   },
   {
     name: 'Posterly',
     icon: Presentation,
     slug: 'posterly',
-    description: 'Turn Scientific Papers into Conference Posters',
+    description: 'Turn a scientific paper into a conference poster',
     type: 'academic'
   },
   {
     name: 'Motion Chart',
     icon: LineChart,
     slug: 'animachart',
-    description: 'Turn Boring Chart into Animated One',
+    description: 'Animate a chart from an image',
     type: 'academic'
   },
   {
     name: 'FlowNote',
     icon: PenTool,
     slug: 'flownote',
-    description: 'A Node-based Document Authoring System',
+    description: 'Write and organize a document on a canvas',
     type: 'academic'
   },
   {
     name: 'Disposable Chat',
     icon: Sparkles,
     slug: 'chat',
-    description: 'Simple Chat App with AI',
+    description: 'Start a quick chat with AI',
     type: 'academic'
   },
   {
     name: 'Discourse Extractor',
     icon: Network,
     slug: 'dnanalyzer',
-    description: 'Automatic Discourse Extractor for DNAnalyzer',
+    description: 'Identify and code statements for DNAnalyzer',
     type: 'academic'
   },
   {
     name: 'Mograph Studio', 
     icon: Clapperboard, 
     slug: 'https://mograph.enaiblr.org', 
-    description: 'Create Motion Graphics in Seconds',
+    description: 'Create motion graphics',
     type: 'general'
   },
   {
     name: 'Wiki Reels',
     icon: LibraryBig,
     slug: 'https://goodreels.vercel.app',
-    description: 'Wikipedia Pages with TikTok UX + Games',
+    description: 'Explore Wikipedia through short feeds and games',
     type: 'general'
   },
   // {

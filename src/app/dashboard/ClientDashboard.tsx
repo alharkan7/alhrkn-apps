@@ -92,7 +92,7 @@ function SimpleMermaid({ code }: { code: string }) {
     }
   }, [code]);
 
-  return <div ref={ref} className="w-full h-full flex justify-center items-center p-4 overflow-auto min-h-[400px] [&>svg]:max-w-full [&>svg]:h-auto bg-white dark:bg-slate-900" />;
+  return <div ref={ref} className="w-full h-full flex justify-center items-center p-4 overflow-auto min-h-[400px] [&>svg]:max-w-full [&>svg]:h-auto bg-card" />;
 }
 
 
@@ -101,14 +101,14 @@ function ChatPreviewRenderer({ messages }: { messages: any[] }) {
   
   if (!messages || messages.length === 0) {
     return (
-      <div className="p-5 text-center text-slate-500 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-200 dark:border-slate-800">
+      <div className="p-5 text-center text-muted-foreground bg-muted rounded-xl border border-border">
         No messages found in this chat session.
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col h-[600px] bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden relative">
+    <div className="flex flex-col h-[600px] bg-background rounded-xl border border-border overflow-hidden relative">
       <div className="flex-1 overflow-y-auto p-4 custom-scrollbar">
         <MessageList 
           messages={messages} 
@@ -359,24 +359,12 @@ export function ClientDashboard({ totals, timeline }: ClientDashboardProps) {
     : totals.uniqueUsersPerApp?.[selectedApp as keyof typeof totals.uniqueUsersPerApp] ?? 0;
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-slate-50 dark:bg-slate-950 font-sans">
-      {isPending && (
-        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white/60 backdrop-blur-md dark:bg-slate-950/60">
-          <Loader2 className="h-12 w-12 animate-spin text-indigo-600 dark:text-indigo-400 mb-4" />
-          <p className="text-lg font-medium text-slate-800 dark:text-slate-200">Crunching analytics data...</p>
-          <p className="text-sm text-slate-500 dark:text-slate-400">This can take up to a minute depending on the time range.</p>
-        </div>
-      )}
-      <header className="sticky top-0 z-20 flex min-h-16 flex-wrap items-center justify-between gap-4 border-b border-slate-200/60 bg-white/60 px-4 py-3 sm:px-6 sm:py-0 backdrop-blur-xl dark:border-slate-800/60 dark:bg-slate-950/60">
-        <div className="flex items-center gap-3 font-semibold text-slate-800 dark:text-slate-100">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 shadow-sm shrink-0">
-            <Activity className="h-4 w-4 text-white" />
-          </div>
-          <span className="text-lg sm:text-xl tracking-tight">Apps Dashboard</span>
-        </div>
+    <div className="flex min-h-dvh w-full flex-col bg-background font-sans">
+      <header className="sticky top-0 z-20 flex min-h-16 flex-wrap items-center justify-between gap-3 border-b bg-background px-4 py-3 sm:px-6 sm:py-0">
+        <h1 className="text-xl font-semibold tracking-tight">Apps dashboard</h1>
         <div className="flex items-center gap-2 sm:gap-4 w-full sm:w-auto">
           <Select value={selectedApp} onValueChange={setSelectedApp}>
-            <SelectTrigger className="flex-1 sm:flex-none sm:w-[120px] bg-white/50 dark:bg-slate-900/50">
+            <SelectTrigger className="flex-1 sm:flex-none sm:w-[120px] bg-card">
               <SelectValue placeholder="App" />
             </SelectTrigger>
             <SelectContent>
@@ -398,7 +386,7 @@ export function ClientDashboard({ totals, timeline }: ClientDashboardProps) {
             }}
             disabled={isPending}
           >
-            <SelectTrigger className="flex-1 sm:flex-none sm:w-[150px] bg-white/50 dark:bg-slate-900/50">
+            <SelectTrigger className="flex-1 sm:flex-none sm:w-[150px] bg-card">
               <SelectValue placeholder="Time Range" />
             </SelectTrigger>
             <SelectContent>
@@ -408,25 +396,26 @@ export function ClientDashboard({ totals, timeline }: ClientDashboardProps) {
               <SelectItem value="all">All time</SelectItem>
             </SelectContent>
           </Select>
-          <Button variant="outline" size="icon" onClick={() => logoutAdmin()} title="Logout" className="bg-white/50 dark:bg-slate-900/50 shrink-0">
+          <Button variant="outline" size="icon" onClick={() => logoutAdmin()} title="Logout" className="bg-card shrink-0">
             <LogOut className="h-4 w-4" />
           </Button>
         </div>
       </header>
 
-      <main className="flex flex-1 flex-col gap-8 p-6 lg:p-10 max-w-[1600px] mx-auto w-full">
+      <main aria-busy={isPending} className="mx-auto flex w-full max-w-[1400px] flex-1 flex-col gap-8 p-4 sm:p-6 lg:p-10">
+        {isPending && <p role="status" className="text-sm text-muted-foreground">Updating analytics…</p>}
         {/* Apps Grid */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <Card className="flex flex-col justify-between border-slate-200/60 bg-white/80 shadow-sm dark:border-slate-800/60 dark:bg-slate-900/80">
+          <Card className="flex flex-col justify-between border-border bg-card">
             <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-              <CardTitle className="text-sm font-medium text-slate-600 dark:text-slate-400">Total Unique Users</CardTitle>
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
-                <UsersIcon className="h-4 w-4 text-slate-600 dark:text-slate-400" />
+              <CardTitle className="text-sm font-medium text-muted-foreground">Total Unique Users</CardTitle>
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted">
+                <UsersIcon className="h-4 w-4 text-muted-foreground" />
               </div>
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">{displayedUniqueUsers.toLocaleString()}</div>
-              <p className="text-xs font-medium text-slate-500 mt-1">
+              <div className="text-3xl font-bold tracking-tight text-foreground">{displayedUniqueUsers.toLocaleString()}</div>
+              <p className="text-xs font-medium text-muted-foreground mt-1">
                 {selectedApp === 'all' ? 'Across all applications' : `Unique users for ${selectedApp}`}
               </p>
             </CardContent>
@@ -438,11 +427,11 @@ export function ClientDashboard({ totals, timeline }: ClientDashboardProps) {
             return (
               <Card 
                 key={app} 
-                className="flex flex-col justify-between cursor-pointer border-slate-200/60 bg-white/80 shadow-sm transition-all hover:-translate-y-1 hover:shadow-md dark:border-slate-800/60 dark:bg-slate-900/80"
+                className="flex flex-col justify-between cursor-pointer border-border bg-card transition-colors hover:bg-accent"
                 onClick={() => handleCardClick(app)}
               >
                 <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-                  <CardTitle className="text-sm font-medium capitalize text-slate-600 dark:text-slate-400">
+                  <CardTitle className="text-sm font-medium capitalize text-muted-foreground">
                     {app === 'chat' ? 'Chat Sessions' : app === 'discourse' ? 'Discourse' : app}
                   </CardTitle>
                   <div className="flex h-8 w-8 items-center justify-center rounded-full" style={{ backgroundColor: color }}>
@@ -450,8 +439,8 @@ export function ClientDashboard({ totals, timeline }: ClientDashboardProps) {
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">{count.toLocaleString()}</div>
-                  <p className="text-xs font-medium text-slate-500 mt-1">
+                  <div className="text-3xl font-bold tracking-tight text-foreground">{count.toLocaleString()}</div>
+                  <p className="text-xs font-medium text-muted-foreground mt-1">
                     {app === 'papermap' ? 'Mindmaps' : 
                      app === 'auto-lit' ? 'Searches' : 
                      app === 'inztagram' ? 'Diagrams' : 
@@ -475,15 +464,15 @@ export function ClientDashboard({ totals, timeline }: ClientDashboardProps) {
                 <CardDescription>Daily creation of records across all apps</CardDescription>
               </div>
             </CardHeader>
-            <CardContent className="pb-4">
+            <CardContent className="min-w-0 overflow-hidden px-3 pb-4 sm:px-6">
               {isMounted ? (
                 <ResponsiveContainer width="100%" height={400} debounce={50}>
                   <AreaChart data={processedTimeline} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.15} />
-                    <XAxis dataKey="displayDate" axisLine={false} tickLine={false} tickMargin={10} minTickGap={20} tick={{fill: '#888', fontSize: 12}} />
-                    <YAxis axisLine={false} tickLine={false} tickMargin={10} tick={{fill: '#888', fontSize: 12}} />
+                    <XAxis dataKey="displayDate" axisLine={false} tickLine={false} tickMargin={10} minTickGap={20} tick={{fill: 'hsl(var(--muted-foreground))', fontSize: 12}} />
+                    <YAxis axisLine={false} tickLine={false} tickMargin={10} tick={{fill: 'hsl(var(--muted-foreground))', fontSize: 12}} />
                     <Tooltip 
-                      contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 25px -5px rgba(0,0,0,0.1)' }}
+                      contentStyle={{ borderRadius: 14, background: 'hsl(var(--popover))', color: 'hsl(var(--popover-foreground))', border: '1px solid hsl(var(--border))' }}
                     />
                     <Legend verticalAlign="top" height={36} iconType="circle" />
                     {Object.entries(APP_COLORS).map(([app, color]) => (
@@ -516,16 +505,16 @@ export function ClientDashboard({ totals, timeline }: ClientDashboardProps) {
               <CardTitle>Total Volume Comparison</CardTitle>
               <CardDescription>Breakdown by application ({totalActivityCount.toLocaleString()} total)</CardDescription>
             </CardHeader>
-            <CardContent className="pb-4">
+            <CardContent className="min-w-0 overflow-hidden px-3 pb-4 sm:px-6">
               {isMounted ? (
                 <ResponsiveContainer width="100%" height={400} debounce={50}>
                   <BarChart data={totalsData} layout="vertical" margin={{ top: 10, right: 30, left: 40, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" horizontal={false} opacity={0.15} />
-                    <XAxis type="number" axisLine={false} tickLine={false} tick={{fill: '#888', fontSize: 12}} />
+                    <XAxis type="number" axisLine={false} tickLine={false} tick={{fill: 'hsl(var(--muted-foreground))', fontSize: 12}} />
                     <YAxis dataKey="app" type="category" axisLine={false} tickLine={false} className="capitalize" tick={{fill: '#888', fontSize: 12, fontWeight: 500}} />
                     <Tooltip 
                       cursor={{fill: 'var(--muted)', opacity: 0.4}}
-                      contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 25px -5px rgba(0,0,0,0.1)' }}
+                      contentStyle={{ borderRadius: 14, background: 'hsl(var(--popover))', color: 'hsl(var(--popover-foreground))', border: '1px solid hsl(var(--border))' }}
                     />
                     <Bar dataKey="count" radius={[0, 6, 6, 0]}>
                       {totalsData.map((entry, index) => (
@@ -546,7 +535,7 @@ export function ClientDashboard({ totals, timeline }: ClientDashboardProps) {
 
       <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
         <SheetContent className={`w-full flex flex-col p-0 transition-all duration-300 ${selectedActivityId ? 'sm:max-w-[80vw]' : 'sm:max-w-md'}`}>
-          <div className="p-6 border-b border-slate-200 dark:border-slate-800 flex-shrink-0 bg-white dark:bg-slate-950">
+          <div className="p-6 border-b border-border flex-shrink-0 bg-background">
             <SheetHeader>
               <SheetTitle className="capitalize text-2xl flex items-center gap-3">
                 {activeDetailApp && (() => {
@@ -566,16 +555,16 @@ export function ClientDashboard({ totals, timeline }: ClientDashboardProps) {
             </SheetHeader>
           </div>
 
-          <div className="flex flex-1 min-h-0 bg-slate-50 dark:bg-slate-950/50">
+          <div className="flex flex-1 min-h-0 bg-background/50">
             {/* Left Sidebar for Lists */}
-            <div className={`${selectedActivityId ? 'hidden md:flex md:w-1/3 md:border-r' : 'flex w-full'} flex-col border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 transition-all duration-300`}>
+            <div className={`${selectedActivityId ? 'hidden md:flex md:w-1/3 md:border-r' : 'flex w-full'} flex-col border-border bg-card transition-all duration-300`}>
               
               {/* Users Section */}
-              <div className="flex-1 min-h-0 flex flex-col border-b border-slate-200 dark:border-slate-800">
-                <div className="p-4 font-semibold flex justify-between items-center bg-slate-50 dark:bg-slate-900/50">
-                  <span className="flex items-center gap-2"><UsersIcon className="w-4 h-4 text-slate-500" /> Users</span>
+              <div className="flex-1 min-h-0 flex flex-col border-b border-border">
+                <div className="p-4 font-semibold flex justify-between items-center bg-muted">
+                  <span className="flex items-center gap-2"><UsersIcon className="w-4 h-4 text-muted-foreground" /> Users</span>
                   {selectedUserId && (
-                    <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); handleUserClick(selectedUserId); }} className="h-6 px-2 text-xs text-slate-500 hover:text-slate-800">
+                    <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); handleUserClick(selectedUserId); }} className="h-6 px-2 text-xs text-muted-foreground hover:text-slate-800">
                       <X className="w-3 h-3 mr-1" /> Clear Filter
                     </Button>
                   )}
@@ -585,25 +574,25 @@ export function ClientDashboard({ totals, timeline }: ClientDashboardProps) {
                     <div 
                       key={u.userId} 
                       onClick={() => handleUserClick(u.userId)}
-                      className={`flex items-center justify-between p-2 rounded-md text-sm cursor-pointer border transition-colors ${selectedUserId === u.userId ? 'bg-indigo-50 border-indigo-200 dark:bg-indigo-900/30 dark:border-indigo-800' : 'bg-white border-transparent hover:bg-slate-50 hover:border-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800'}`}
+                      className={`flex items-center justify-between p-2 rounded-md text-sm cursor-pointer border transition-colors ${selectedUserId === u.userId ? 'bg-muted border-muted-foreground' : 'bg-card border-transparent hover:bg-accent'}`}
                     >
                       <span className="truncate max-w-[200px]" title={u.email || u.userId}>
                         {u.email ? u.email : `${u.userId.split('-')[0]}...`}
                       </span>
-                      <span className="font-medium bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded shadow-sm text-xs">
+                      <span className="font-medium bg-muted px-2 py-1 rounded shadow-sm text-xs">
                         {u.count.toLocaleString()}
                       </span>
                     </div>
                   ))}
                   {isLoadingUsers && <div className="text-center p-2"><Loader2 className="w-4 h-4 animate-spin mx-auto text-slate-400" /></div>}
-                  {!isLoadingUsers && users.length === 0 && <div className="text-sm text-slate-500 p-2">No users found.</div>}
+                  {!isLoadingUsers && users.length === 0 && <div className="text-sm text-muted-foreground p-2">No users found.</div>}
                 </div>
               </div>
 
               {/* Activities Section */}
               <div className="flex-1 min-h-0 flex flex-col">
-                <div className="p-4 font-semibold bg-slate-50 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-800 flex items-center gap-2">
-                  <Activity className="w-4 h-4 text-slate-500" /> Recent Activity {selectedUserId && <span className="text-xs font-normal bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full dark:bg-indigo-900 dark:text-indigo-300">Filtered</span>}
+                <div className="p-4 font-semibold bg-muted border-b border-border flex items-center gap-2">
+                  <Activity className="w-4 h-4 text-muted-foreground" /> Recent Activity {selectedUserId && <span className="text-xs font-normal bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full dark:bg-indigo-900 dark:text-indigo-300">Filtered</span>}
                 </div>
                 <div className="flex-1 overflow-y-auto p-4 space-y-3" onScroll={handleActivitiesScroll}>
                   {(() => {
@@ -661,15 +650,15 @@ export function ClientDashboard({ totals, timeline }: ClientDashboardProps) {
                         onClick={() => handleActivityClick(a.id)}
                         className={`flex flex-col gap-1 p-3 rounded-md border text-sm cursor-pointer transition-colors ${
                           a.isIndent ? 'ml-6 relative before:absolute before:-left-3 before:top-1/2 before:-translate-y-1/2 before:w-2 before:h-[1px] before:bg-slate-300 dark:before:bg-slate-700' : ''
-                        } ${selectedActivityId === a.id ? 'bg-indigo-50 border-indigo-200 dark:bg-indigo-900/30 dark:border-indigo-800' : 'bg-white border-slate-200 dark:bg-slate-900 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'}`}
+                        } ${selectedActivityId === a.id ? 'bg-muted border-muted-foreground' : 'bg-white border-slate-200 dark:bg-slate-900 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'}`}
                       >
-                          <div className="font-medium truncate text-slate-800 dark:text-slate-200 flex items-center gap-2" title={a.title}>
+                          <div className="font-medium truncate text-foreground flex items-center gap-2" title={a.title}>
                             {activeDetailApp === 'outliner' && (
                               a.type === 'query' ? <Lightbulb size={14} className="text-amber-500 shrink-0" /> : <FileText size={14} className="text-blue-500 shrink-0" />
                             )}
                             <span className="truncate">{a.title}</span>
                           </div>
-                          <div className="flex items-center justify-between text-xs text-slate-500 mt-1">
+                          <div className="flex items-center justify-between text-xs text-muted-foreground mt-1">
                             <span className="truncate max-w-[120px]">
                               {a.email ? a.email : a.userId.split('-')[0]}
                             </span>
@@ -679,7 +668,7 @@ export function ClientDashboard({ totals, timeline }: ClientDashboardProps) {
                     ));
                   })()}
                   {isLoadingActivities && <div className="text-center p-2"><Loader2 className="w-4 h-4 animate-spin mx-auto text-slate-400" /></div>}
-                  {!isLoadingActivities && activities.length === 0 && <div className="text-sm text-slate-500 p-2">No activities found.</div>}
+                  {!isLoadingActivities && activities.length === 0 && <div className="text-sm text-muted-foreground p-2">No activities found.</div>}
                 </div>
               </div>
 
@@ -689,7 +678,7 @@ export function ClientDashboard({ totals, timeline }: ClientDashboardProps) {
             {selectedActivityId && (
               <div className="w-full md:w-2/3 flex flex-col overflow-y-auto p-4 sm:p-6 bg-slate-50/50 dark:bg-slate-950/20">
                 <div className="md:hidden mb-4">
-                  <Button variant="ghost" size="sm" onClick={() => setSelectedActivityId(null)} className="flex items-center gap-1 -ml-2 text-slate-500">
+                  <Button variant="ghost" size="sm" onClick={() => setSelectedActivityId(null)} className="flex items-center gap-1 -ml-2 text-muted-foreground">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
                     Back to List
                   </Button>
@@ -701,10 +690,10 @@ export function ClientDashboard({ totals, timeline }: ClientDashboardProps) {
                 ) : activityDetails ? (
                   <div className="space-y-6 max-w-4xl mx-auto w-full">
                     <div>
-                      <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 truncate" title={activityDetails.title || activityDetails.original_query || activityDetails.description || activityDetails.action || 'Untitled Activity'}>
+                      <h2 className="text-2xl font-bold tracking-tight text-foreground truncate" title={activityDetails.title || activityDetails.original_query || activityDetails.description || activityDetails.action || 'Untitled Activity'}>
                         {activityDetails.title || activityDetails.original_query || activityDetails.description || activityDetails.action || 'Untitled Activity'}
                       </h2>
-                      <div className="flex items-center gap-2 mt-2 text-sm text-slate-500 dark:text-slate-400">
+                      <div className="flex items-center gap-2 mt-2 text-sm text-muted-foreground">
                         <span>{activityDetails.created_at || activityDetails.createdAt || activityDetails.date ? format(new Date(activityDetails.created_at || activityDetails.createdAt || activityDetails.date), 'PPpp') : 'Unknown Date'}</span>
                         <span>&bull;</span>
                         <span className="truncate max-w-[250px]" title={activityDetails.email || activityDetails.user_id || activityDetails.userId}>{activityDetails.email || activityDetails.user_id || activityDetails.userId}</span>
@@ -716,8 +705,8 @@ export function ClientDashboard({ totals, timeline }: ClientDashboardProps) {
                     
                     {activeDetailApp === 'inztagram' ? (
                       <div className="space-y-4">
-                        <h4 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-2 border-b border-slate-200 dark:border-slate-800 pb-2">Diagram Preview</h4>
-                        <div className="rounded-xl overflow-hidden shadow-sm border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 min-h-[400px] relative">
+                        <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-2 border-b border-border pb-2">Diagram Preview</h4>
+                        <div className="rounded-xl overflow-hidden shadow-sm border border-border bg-card min-h-[400px] relative">
                           {activityDetails.mode === 'freeform' ? (
                             <div 
                               className="w-full h-[500px] flex items-center justify-center [&>svg]:max-w-full [&>svg]:max-h-full p-4 overflow-auto"
@@ -727,8 +716,8 @@ export function ClientDashboard({ totals, timeline }: ClientDashboardProps) {
                             <SimpleMermaid code={activityDetails.mermaid_code || activityDetails.mermaidCode || ''} />
                           )}
                         </div>
-                        <div className="flex justify-end pt-4 border-t border-slate-200 dark:border-slate-800 mt-6">
-                           <a href={`/inztagram/${activityDetails.id}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 bg-indigo-600 text-white hover:bg-indigo-700 h-10 px-4 py-2 shadow-sm">
+                        <div className="flex justify-end pt-4 border-t border-border mt-6">
+                           <a href={`/inztagram/${activityDetails.id}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2 shadow-sm">
                              Open in Inztagram
                            </a>
                         </div>
@@ -737,18 +726,18 @@ export function ClientDashboard({ totals, timeline }: ClientDashboardProps) {
                       <div className="space-y-4">
                         {activityDetails.nodes && activityDetails.nodes.length > 0 ? (
                           <div className="space-y-4">
-                            <h4 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-2 border-b border-slate-200 dark:border-slate-800 pb-2">Mindmap Interactive Preview</h4>
+                            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-2 border-b border-border pb-2">Mindmap Interactive Preview</h4>
                             <div className="p-2">
                               <MiniPapermapRenderer nodes={activityDetails.nodes} />
                             </div>
                           </div>
                         ) : (
-                          <div className="p-5 text-center text-slate-500 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-200 dark:border-slate-800">
+                          <div className="p-5 text-center text-muted-foreground bg-muted rounded-xl border border-border">
                             No nodes found for this mindmap.
                           </div>
                         )}
-                        <div className="flex justify-end pt-4 border-t border-slate-200 dark:border-slate-800 mt-6">
-                           <a href={`/papermap/${activityDetails.id}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 bg-indigo-600 text-white hover:bg-indigo-700 h-10 px-4 py-2 shadow-sm">
+                        <div className="flex justify-end pt-4 border-t border-border mt-6">
+                           <a href={`/papermap/${activityDetails.id}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2 shadow-sm">
                              Open in Papermap
                            </a>
                         </div>
@@ -757,14 +746,14 @@ export function ClientDashboard({ totals, timeline }: ClientDashboardProps) {
                       <div className="space-y-4">
                         {activityDetails.papers && activityDetails.papers.length > 0 ? (
                           <div className="space-y-3">
-                            <h4 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-2 border-b border-slate-200 dark:border-slate-800 pb-2">References: {activityDetails.papers.length}</h4>
+                            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-2 border-b border-border pb-2">References: {activityDetails.papers.length}</h4>
                             <div className="flex flex-col gap-3">
                               {activityDetails.papers.map((p: any) => (
-                                <div key={p.id} className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col gap-1 hover:border-indigo-200 dark:hover:border-indigo-800 transition-colors">
-                                  <a href={p.url || '#'} target="_blank" rel="noopener noreferrer" className="font-semibold text-slate-900 dark:text-slate-100 hover:text-indigo-600 dark:hover:text-indigo-400 line-clamp-2">
+                                <div key={p.id} className="p-4 rounded-xl bg-card border border-border shadow-sm flex flex-col gap-1 hover:border-indigo-200 dark:hover:border-indigo-800 transition-colors">
+                                  <a href={p.url || '#'} target="_blank" rel="noopener noreferrer" className="font-semibold text-foreground hover:text-indigo-600 dark:hover:text-indigo-400 line-clamp-2">
                                     {p.title}
                                   </a>
-                                  <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2 mt-1">
+                                  <div className="text-xs text-muted-foreground flex items-center gap-2 mt-1">
                                     <span className="font-medium capitalize">{p.source}</span>
                                     {p.year && <span>&bull; {p.year}</span>}
                                     {p.citations !== null && <span>&bull; {p.citations} citations</span>}
@@ -774,12 +763,12 @@ export function ClientDashboard({ totals, timeline }: ClientDashboardProps) {
                             </div>
                           </div>
                         ) : (
-                          <div className="p-5 text-center text-slate-500 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-200 dark:border-slate-800">
+                          <div className="p-5 text-center text-muted-foreground bg-muted rounded-xl border border-border">
                             No references found for this search.
                           </div>
                         )}
-                        <div className="flex justify-end pt-4 border-t border-slate-200 dark:border-slate-800 mt-6">
-                           <a href={`/auto-lit/${activityDetails.id}`} className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 bg-indigo-600 text-white hover:bg-indigo-700 h-10 px-4 py-2 shadow-sm">
+                        <div className="flex justify-end pt-4 border-t border-border mt-6">
+                           <a href={`/auto-lit/${activityDetails.id}`} className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2 shadow-sm">
                              Open Results in Auto Lit
                            </a>
                         </div>
@@ -787,11 +776,11 @@ export function ClientDashboard({ totals, timeline }: ClientDashboardProps) {
                     ) : activeDetailApp === 'chat' ? (
                       <div className="space-y-4">
                         <div className="space-y-4">
-                          <h4 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-2 border-b border-slate-200 dark:border-slate-800 pb-2">Chat History</h4>
+                          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-2 border-b border-border pb-2">Chat History</h4>
                           <ChatPreviewRenderer messages={activityDetails.messages || []} />
                         </div>
-                        <div className="flex justify-end pt-4 border-t border-slate-200 dark:border-slate-800 mt-6">
-                           <a href={`/chat/${activityDetails.id}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 bg-indigo-600 text-white hover:bg-indigo-700 h-10 px-4 py-2 shadow-sm">
+                        <div className="flex justify-end pt-4 border-t border-border mt-6">
+                           <a href={`/chat/${activityDetails.id}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2 shadow-sm">
                              Open Chat Session
                            </a>
                         </div>
@@ -799,11 +788,11 @@ export function ClientDashboard({ totals, timeline }: ClientDashboardProps) {
                     ) : activeDetailApp === 'flownote' ? (
                       <div className="space-y-4">
                         <div className="space-y-4">
-                          <h4 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-2 border-b border-slate-200 dark:border-slate-800 pb-2">Flownote Interactive Preview</h4>
+                          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-2 border-b border-border pb-2">Flownote Interactive Preview</h4>
                           <MiniFlownoteRenderer nodes={activityDetails.nodes || []} edges={activityDetails.edges || []} />
                         </div>
-                        <div className="flex justify-end pt-4 border-t border-slate-200 dark:border-slate-800 mt-6">
-                           <a href={`/flownote/${activityDetails.id}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 bg-indigo-600 text-white hover:bg-indigo-700 h-10 px-4 py-2 shadow-sm">
+                        <div className="flex justify-end pt-4 border-t border-border mt-6">
+                           <a href={`/flownote/${activityDetails.id}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2 shadow-sm">
                              Open in Flownote
                            </a>
                         </div>
@@ -811,11 +800,11 @@ export function ClientDashboard({ totals, timeline }: ClientDashboardProps) {
                     ) : activeDetailApp === 'discourse' ? (
                       <div className="space-y-4">
                         <div className="space-y-4">
-                          <h4 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-2 border-b border-slate-200 dark:border-slate-800 pb-2">Discourse Interactive Preview</h4>
+                          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-2 border-b border-border pb-2">Discourse Interactive Preview</h4>
                           <MiniDiscourseRenderer title={activityDetails.title} text={activityDetails.text} statements={activityDetails.statements || []} />
                         </div>
-                        <div className="flex justify-end pt-4 border-t border-slate-200 dark:border-slate-800 mt-6">
-                           <a href={`/dnanalyzer`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 bg-indigo-600 text-white hover:bg-indigo-700 h-10 px-4 py-2 shadow-sm">
+                        <div className="flex justify-end pt-4 border-t border-border mt-6">
+                           <a href={`/dnanalyzer`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2 shadow-sm">
                              Open in Discourse
                            </a>
                         </div>
@@ -823,14 +812,14 @@ export function ClientDashboard({ totals, timeline }: ClientDashboardProps) {
                     ) : activeDetailApp === 'outliner' ? (
                       <div className="space-y-4">
                         <MiniOutlinerRenderer details={activityDetails} />
-                        <div className="flex justify-end pt-4 border-t border-slate-200 dark:border-slate-800 mt-6">
-                           <a href={`/outliner/${activityDetails.type === 'query' ? 'q' : 'd'}/${activityDetails.id}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 bg-indigo-600 text-white hover:bg-indigo-700 h-10 px-4 py-2 shadow-sm">
+                        <div className="flex justify-end pt-4 border-t border-border mt-6">
+                           <a href={`/outliner/${activityDetails.type === 'query' ? 'q' : 'd'}/${activityDetails.id}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2 shadow-sm">
                              Open in Outliner
                            </a>
                         </div>
                       </div>
                     ) : (
-                      <div className="rounded-xl overflow-hidden shadow-sm border border-slate-200 dark:border-slate-800">
+                      <div className="rounded-xl overflow-hidden shadow-sm border border-border">
                         <pre className="p-6 bg-slate-900 text-slate-50 text-sm overflow-x-auto">
                           <code>{JSON.stringify(activityDetails, null, 2)}</code>
                         </pre>
@@ -840,7 +829,7 @@ export function ClientDashboard({ totals, timeline }: ClientDashboardProps) {
 
                   </div>
                 ) : (
-                  <div className="flex flex-col items-center justify-center h-full text-slate-500 space-y-4">
+                  <div className="flex flex-col items-center justify-center h-full text-muted-foreground space-y-4">
                     <div className="w-16 h-16 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-slate-400">
                       <FileText className="w-8 h-8" />
                     </div>

@@ -14,12 +14,12 @@ export function PrimerTopBar() {
 
   return (
     <AppsHeader
-      className="z-40 border-b border-black/[0.06] bg-[#f7f7f5]/80 backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#10100f]/80"
+      className="z-40 bg-background"
       leftButton={
         <Button
           variant="ghost"
           size="icon"
-          className="sidebar-toggle size-9 rounded-xl text-black/60 hover:bg-black/[0.06] hover:text-black dark:text-white/60 dark:hover:bg-white/[0.08] dark:hover:text-white"
+          className="sidebar-toggle"
           onClick={() => window.dispatchEvent(new CustomEvent('togglePrimerHistorySidebar'))}
           title="History"
           aria-label="Open lesson history"
@@ -31,7 +31,7 @@ export function PrimerTopBar() {
         <Link
           href="/primer"
           title="Back to Primer"
-          className="inline-flex items-center text-sm font-semibold tracking-[-0.01em] text-[#191918] no-underline transition-opacity hover:opacity-65 dark:text-[#f2f2ef]"
+          className="inline-flex items-center text-sm font-semibold tracking-[-0.01em] text-foreground no-underline transition-colors hover:text-muted-foreground"
         >
           Primer
         </Link>

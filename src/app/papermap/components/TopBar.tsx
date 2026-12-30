@@ -109,13 +109,13 @@ export default function TopBar() {
   );
 
   return (
-    <div className="fixed left-0 right-0 top-0 z-50 border-b border-black/[0.06] bg-[#f7f7f5]/80 backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#10100f]/80">
+    <div className="fixed left-0 right-0 top-0 z-50 bg-background">
       <AppsHeader
         leftButton={
           <Button
             variant="ghost"
             size="icon"
-            className="sidebar-toggle size-9 rounded-xl text-black/60 hover:bg-black/[0.06] hover:text-black dark:text-white/60 dark:hover:bg-white/[0.08] dark:hover:text-white"
+            className="sidebar-toggle"
             onClick={() => window.dispatchEvent(new Event('toggleHistorySidebar'))}
             aria-label="Open mindmap history"
           >

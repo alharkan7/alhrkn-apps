@@ -54,7 +54,6 @@ export function DiagramInput({
 }: DiagramInputProps) {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [isFocused, setIsFocused] = useState(false);
   const [diagramType, setDiagramType] = useState<string | undefined>(undefined);
   const [freeformLayout, setFreeformLayout] = useState<string | undefined>(undefined);
   const [diagramTheme, setDiagramTheme] = useState(DIAGRAM_THEMES[0].value);
@@ -76,12 +75,10 @@ export function DiagramInput({
   }, []);
 
   const handleFocus = () => {
-    setIsFocused(true);
     onFocusChange?.(true);
   };
 
   const handleBlur = () => {
-    setIsFocused(false);
     onFocusChange?.(false);
   };
 
@@ -104,30 +101,28 @@ export function DiagramInput({
           );
         }
       }}
-      className={cn(
-        'relative mx-auto flex w-full max-w-2xl flex-col rounded-[24px] bg-white p-3 shadow-[0_14px_44px_rgba(25,25,24,0.09),0_2px_8px_rgba(25,25,24,0.04)] outline-none transition-[box-shadow,transform] duration-300 dark:bg-[#1b1b19] dark:shadow-[0_18px_50px_rgba(0,0,0,0.32)] sm:p-4',
-        isFocused && 'shadow-[0_18px_54px_rgba(25,25,24,0.13),0_0_0_3px_rgba(59,130,246,0.11)] dark:shadow-[0_22px_60px_rgba(0,0,0,0.45),0_0_0_3px_rgba(96,165,250,0.12)]'
-      )}
+      className="relative mx-auto flex w-full max-w-2xl flex-col app-surface p-3 outline-none transition-colors duration-300 sm:p-4"
     >
       <div className="flex w-full flex-col gap-2">
         {/* Mode toggle */}
         <div className="flex items-center px-1">
-          <div className="inline-flex gap-0.5 rounded-xl border border-black/[0.065] bg-black/[0.035] p-1 dark:border-white/[0.08] dark:bg-white/[0.045]">
+          <div className="inline-flex gap-0.5 rounded-full border bg-muted p-1">
             <button
               type="button"
               disabled={disabled || loading}
+              aria-pressed={mode === 'freeform'}
               onClick={() => onModeChange?.('freeform')}
               className={cn(
-                'relative rounded-lg px-3 py-1.5 text-xs font-medium transition-colors duration-200 sm:px-3.5',
+                'relative min-h-11 rounded-full px-3 text-sm font-medium transition-colors duration-200 sm:px-3.5',
                 mode === 'freeform'
-                  ? 'text-white dark:text-[#191918]'
-                  : 'text-black/42 hover:text-black/70 dark:text-white/40 dark:hover:text-white/70'
+                  ? 'text-primary-foreground'
+                  : 'text-muted-foreground hover:text-foreground'
               )}
             >
               {mode === 'freeform' && (
                 <motion.span
                   layoutId="inztagram-mode-selection"
-                  className="absolute inset-0 rounded-lg bg-[#191918] shadow-[0_2px_7px_rgba(25,25,24,0.18)] dark:bg-[#f2f2ef] dark:shadow-[0_2px_8px_rgba(0,0,0,0.28)]"
+                  className="absolute inset-0 rounded-full bg-primary"
                   transition={{ type: 'spring', stiffness: 440, damping: 34 }}
                 />
               )}
@@ -136,18 +131,19 @@ export function DiagramInput({
             <button
               type="button"
               disabled={disabled || loading}
+              aria-pressed={mode === 'mermaid'}
               onClick={() => onModeChange?.('mermaid')}
               className={cn(
-                'relative rounded-lg px-3 py-1.5 text-xs font-medium transition-colors duration-200 sm:px-3.5',
+                'relative min-h-11 rounded-full px-3 text-sm font-medium transition-colors duration-200 sm:px-3.5',
                 mode === 'mermaid'
-                  ? 'text-white dark:text-[#191918]'
-                  : 'text-black/42 hover:text-black/70 dark:text-white/40 dark:hover:text-white/70'
+                  ? 'text-primary-foreground'
+                  : 'text-muted-foreground hover:text-foreground'
               )}
             >
               {mode === 'mermaid' && (
                 <motion.span
                   layoutId="inztagram-mode-selection"
-                  className="absolute inset-0 rounded-lg bg-[#191918] shadow-[0_2px_7px_rgba(25,25,24,0.18)] dark:bg-[#f2f2ef] dark:shadow-[0_2px_8px_rgba(0,0,0,0.28)]"
+                  className="absolute inset-0 rounded-full bg-primary"
                   transition={{ type: 'spring', stiffness: 440, damping: 34 }}
                 />
               )}
@@ -160,8 +156,9 @@ export function DiagramInput({
           ref={inputRef}
           value={value}
           onChange={(e) => onChange(e.target.value)}
+          aria-label="Diagram description"
           placeholder={placeholder}
-          className="my-1 min-h-[88px] max-h-[180px] w-full resize-none overflow-y-auto whitespace-pre-wrap break-words border-none bg-transparent px-2 py-3 text-[17px] leading-7 text-[#191918] shadow-none outline-none placeholder:text-black/27 focus-visible:ring-0 focus-visible:ring-offset-0 dark:text-[#f2f2ef] dark:placeholder:text-white/25 sm:min-h-[92px] sm:px-3 sm:text-lg"
+          className="my-1 min-h-[88px] max-h-[180px] w-full resize-none overflow-y-auto whitespace-pre-wrap break-words border-none bg-transparent px-2 py-3 text-[17px] leading-7 text-foreground shadow-none outline-none placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0 sm:min-h-[92px] sm:px-3 sm:text-lg"
           onFocus={handleFocus}
           onBlur={handleBlur}
           rows={1}
@@ -206,7 +203,7 @@ export function DiagramInput({
                   <Button
                     type="button"
                     variant="ghost"
-                    className="h-9 w-auto min-w-0 max-w-[180px] justify-between gap-2 rounded-xl border border-black/[0.07] bg-black/[0.025] px-3 text-xs font-medium text-black/60 shadow-none hover:bg-black/[0.05] hover:text-black dark:border-white/[0.08] dark:bg-white/[0.035] dark:text-white/60 dark:hover:bg-white/[0.07] dark:hover:text-white"
+                    className="h-11 w-auto min-w-0 max-w-[144px] justify-between gap-2 px-3 text-sm"
                     disabled={disabled || loading}
                     aria-label="Select freeform layout"
                   >
@@ -281,7 +278,7 @@ export function DiagramInput({
                   <Button
                     type="button"
                     variant="ghost"
-                    className="h-9 w-auto min-w-0 max-w-[180px] justify-between gap-2 rounded-xl border border-black/[0.07] bg-black/[0.025] px-3 text-xs font-medium text-black/60 shadow-none hover:bg-black/[0.05] hover:text-black dark:border-white/[0.08] dark:bg-white/[0.035] dark:text-white/60 dark:hover:bg-white/[0.07] dark:hover:text-white"
+                    className="h-11 w-auto min-w-0 max-w-[144px] justify-between gap-2 px-3 text-sm"
                     disabled={disabled || loading}
                     aria-label="Select diagram type"
                   >
@@ -360,7 +357,7 @@ export function DiagramInput({
               <Button
                 variant="outline"
                 size="icon"
-                className="size-9 shrink-0 rounded-xl border-black/[0.07] bg-transparent p-2 text-black/55 shadow-none transition-colors hover:bg-black/[0.05] dark:border-white/[0.08] dark:text-white/55 dark:hover:bg-white/[0.07]"
+                className="size-11 shrink-0 p-2"
                 disabled={disabled || loading || !!pdfFile}
                 aria-label="Randomize Diagram"
                 type="button"
@@ -372,7 +369,7 @@ export function DiagramInput({
           </div>
           <Button
             type="submit"
-            className="group h-10 shrink-0 grow-0 rounded-xl bg-[#191918] px-3.5 font-semibold text-white shadow-[0_2px_8px_rgba(25,25,24,0.16)] transition-all hover:-translate-y-px hover:bg-black hover:shadow-[0_5px_14px_rgba(25,25,24,0.2)] disabled:translate-y-0 disabled:opacity-30 dark:bg-[#f2f2ef] dark:text-[#191918] dark:hover:bg-white sm:px-4"
+            className="group h-11 shrink-0 grow-0 px-3.5 sm:px-4"
             disabled={disabled || loading || uploading || (!value.trim() && !pdfFile)}
             aria-label="Send diagram"
           >

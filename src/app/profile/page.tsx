@@ -4,12 +4,11 @@ import * as React from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { User } from '@supabase/supabase-js';
 import { AppsHeader } from '@/components/apps-header';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useRouter } from 'next/navigation';
-import { User as UserIcon, Loader2, ArrowLeft, Save, LogOut } from 'lucide-react';
+import { Loader2, ArrowLeft, Save, LogOut } from 'lucide-react';
 import { getInitials, getAvatarColor } from '@/lib/utils';
 
 export default function ProfilePage() {
@@ -72,39 +71,34 @@ export default function ProfilePage() {
       <AppsHeader 
         title="Profile" 
         leftButton={
-          <Button variant="ghost" size="icon" onClick={() => router.back()} className="rounded-full">
+          <Button variant="ghost" size="icon" onClick={() => router.back()} aria-label="Go back">
             <ArrowLeft size={18} />
           </Button>
         }
       />
       
-      <main className="max-w-2xl mx-auto p-4 md:p-8 pt-8 md:pt-12">
-        <Card className="border-border shadow-sm overflow-hidden bg-card/50 backdrop-blur-sm">
-          <div className="h-24 bg-gradient-to-r from-primary/10 via-primary/5 to-transparent w-full"></div>
-          <CardHeader className="relative pt-0 -mt-12">
-            <div className="flex flex-col sm:flex-row items-center sm:items-end gap-4 mb-4">
-              <div className="w-24 h-24 rounded-full bg-background flex items-center justify-center overflow-hidden shrink-0 border-4 border-background shadow-sm">
+      <main className="app-column py-12">
+        <section className="max-w-md">
+            <div className="flex items-center gap-4 mb-8">
+              <div className="size-14 rounded-full bg-muted flex items-center justify-center overflow-hidden shrink-0">
                 {user?.user_metadata?.avatar_url ? (
                   <img src={user.user_metadata.avatar_url} alt="Avatar" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                 ) : (
                   <div 
-                    className="w-full h-full flex items-center justify-center text-3xl font-semibold text-white" 
+                    className="w-full h-full flex items-center justify-center text-lg font-semibold text-white"
                     style={{ backgroundColor: getAvatarColor(user?.email) }}
                   >
                     {getInitials(user?.user_metadata?.full_name, user?.email)}
                   </div>
                 )}
               </div>
-              <div className="text-center sm:text-left mb-2">
-                <CardTitle className="text-2xl font-semibold tracking-tight">{user?.user_metadata?.full_name || 'Your Profile'}</CardTitle>
-                <CardDescription className="text-sm">Manage your personal information</CardDescription>
+              <div className="min-w-0">
+                <h1 className="app-title">Your profile</h1>
               </div>
             </div>
-          </CardHeader>
-          <CardContent>
             <form onSubmit={handleSave} className="space-y-6 mt-2">
               <div className="space-y-3">
-                <Label htmlFor="email" className="text-sm font-medium">Email Address</Label>
+                <Label htmlFor="email" className="text-sm font-medium">Email address</Label>
                 <Input 
                   id="email" 
                   type="email" 
@@ -116,7 +110,7 @@ export default function ProfilePage() {
               </div>
               
               <div className="space-y-3">
-                <Label htmlFor="fullName" className="text-sm font-medium">Full Name</Label>
+                <Label htmlFor="fullName" className="text-sm font-medium">Full name</Label>
                 <Input 
                   id="fullName" 
                   type="text" 
@@ -128,7 +122,7 @@ export default function ProfilePage() {
               </div>
 
               {message.text && (
-                <div className={`p-3 text-sm rounded-lg border ${message.type === 'error' ? 'bg-destructive/10 text-destructive border-destructive/20' : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'}`}>
+                <div role="status" className={`p-3 text-sm rounded-lg border ${message.type === 'error' ? 'bg-destructive/10 text-destructive border-destructive/20' : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'}`}>
                   {message.text}
                 </div>
               )}
@@ -141,7 +135,7 @@ export default function ProfilePage() {
                   className="w-full sm:w-auto text-destructive hover:bg-destructive/10 hover:text-destructive border-destructive/20"
                 >
                   <LogOut size={16} className="mr-2" />
-                  Logout
+                  Sign out
                 </Button>
                 <Button 
                   type="submit" 
@@ -162,8 +156,7 @@ export default function ProfilePage() {
                 </Button>
               </div>
             </form>
-          </CardContent>
-        </Card>
+        </section>
       </main>
     </div>
   );

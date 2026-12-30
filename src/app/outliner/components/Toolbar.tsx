@@ -25,7 +25,7 @@ export function Toolbar({ onDownload, onOpenChat, onSave, isSaving, isSaved }: T
       <Button
         variant="secondary"
         size="sm"
-        className="h-9 max-lg:w-9 rounded-xl border-black/[0.07] bg-black/[0.025] px-3 max-lg:px-0 text-black/65 shadow-none hover:bg-black/[0.06] hover:text-black dark:border-white/[0.08] dark:bg-white/[0.035] dark:text-white/65 dark:hover:bg-white/[0.08] dark:hover:text-white"
+        className="h-9 max-lg:w-9 px-3 max-lg:px-0 text-muted-foreground hover:text-foreground"
         aria-label="Open Citations"
         title="Citations"
         onClick={() => {
@@ -40,7 +40,7 @@ export function Toolbar({ onDownload, onOpenChat, onSave, isSaving, isSaved }: T
       <Button
         variant="secondary"
         size="sm"
-        className="h-9 max-lg:w-9 rounded-xl border-black/[0.07] bg-black/[0.025] px-3 max-lg:px-0 text-black/65 shadow-none hover:bg-black/[0.06] hover:text-black dark:border-white/[0.08] dark:bg-white/[0.035] dark:text-white/65 dark:hover:bg-white/[0.08] dark:hover:text-white"
+        className="h-9 max-lg:w-9 px-3 max-lg:px-0 text-muted-foreground hover:text-foreground"
         aria-label="Open Chat"
         title="Chat"
         onClick={(e) => {
@@ -54,16 +54,16 @@ export function Toolbar({ onDownload, onOpenChat, onSave, isSaving, isSaved }: T
     </>
   );
 
-  const quietButtonClass = 'h-9 max-lg:w-9 rounded-xl border-black/[0.07] bg-black/[0.025] px-3 max-lg:px-0 text-black/65 shadow-none hover:bg-black/[0.06] hover:text-black dark:border-white/[0.08] dark:bg-white/[0.035] dark:text-white/65 dark:hover:bg-white/[0.08] dark:hover:text-white';
+  const quietButtonClass = 'h-9 max-lg:w-9 px-3 max-lg:px-0 text-muted-foreground hover:text-foreground';
 
   return (
-    <div className="fixed left-0 right-0 top-0 z-50 border-b border-black/[0.06] bg-[#f7f7f5]/80 backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#10100f]/80">
+    <div className="fixed left-0 right-0 top-0 z-50 bg-background">
       <AppsHeader
         leftButton={
           <Button
             variant="ghost"
             size="icon"
-            className="sidebar-toggle size-9 rounded-xl text-black/60 hover:bg-black/[0.06] hover:text-black dark:text-white/60 dark:hover:bg-white/[0.08] dark:hover:text-white"
+            className="sidebar-toggle"
             aria-label="Open outline history"
             onClick={() => window.dispatchEvent(new Event('toggleOutlinerHistorySidebar'))}
           >
@@ -74,7 +74,7 @@ export function Toolbar({ onDownload, onOpenChat, onSave, isSaving, isSaved }: T
           <Link
             href="/outliner"
             title="Back to Outliner"
-            className="inline-flex items-center text-sm font-semibold tracking-[-0.01em] text-[#191918] no-underline transition-opacity hover:opacity-65 dark:text-[#f2f2ef]"
+            className="inline-flex items-center text-sm font-semibold tracking-[-0.01em] text-foreground no-underline transition-colors hover:text-muted-foreground"
           >
             Outliner
           </Link>

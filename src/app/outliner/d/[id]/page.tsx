@@ -77,7 +77,7 @@ export default function OutlinerDetailPage() {
     }, [id]);
 
     return (
-        <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-[#f7f7f5] font-sans text-[#191918] dark:bg-[#10100f] dark:text-[#f2f2ef]">
+        <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-background font-sans text-foreground">
             <div className="relative z-10 mx-auto flex min-h-[100vh] w-full max-w-5xl flex-col px-4 py-4 sm:px-8">
                 {isLoading ? (
                     <div className="text-center pt-24">

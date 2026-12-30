@@ -585,7 +585,7 @@ export function FullDocumentEditor({ id, idea, language, initialContent, isOwner
         <div className="prose prose-neutral dark:prose-invert max-w-none w-full pb-32">
             <Toolbar onDownload={handleDownload} onOpenChat={handleOpenChat} onSave={saveToDB} isSaving={isSavingToDB} isSaved={isSavedToDB} />
 
-            <div id="document-wrapper" className="bg-white dark:bg-[#1a1a1a] shadow-2xl rounded-sm border border-black/10 dark:border-white/5 px-6 py-12 md:px-16 md:py-20 mt-24 mb-16 mx-auto w-full max-w-[850px] min-h-[1100px] font-serif transition-colors duration-200 relative">
+            <div id="document-wrapper" className="app-surface px-4 py-8 sm:px-10 sm:py-12 md:px-16 mt-24 mb-16 mx-auto w-full max-w-[850px] min-h-[1100px] font-serif transition-colors duration-200 relative">
                 {!isOwner && (
                     <div 
                         className="absolute top-4 right-4 bg-primary text-primary-foreground text-xs font-sans font-medium px-3 py-1.5 rounded-full shadow-sm hover:shadow-md cursor-pointer select-none transition-all flex items-center gap-1 z-10" 

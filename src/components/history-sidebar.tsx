@@ -7,6 +7,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { ChevronLeft, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useDrawerFocus } from '@/hooks/use-drawer-focus';
 
 export interface BaseHistoryItem {
   id: string;
@@ -54,6 +55,8 @@ export function HistorySidebar<T extends BaseHistoryItem>({
   const pathname = usePathname();
   const params = useParams();
   const sidebarRef = useRef<HTMLDivElement>(null);
+  const closeSidebar = useCallback(() => setIsOpen(false), []);
+  useDrawerFocus(sidebarRef, isOpen, closeSidebar);
   const observerRef = useRef<IntersectionObserver | null>(null);
 
   const fetchHistory = useCallback(async (isLoadMore = false) => {
@@ -155,11 +158,11 @@ export function HistorySidebar<T extends BaseHistoryItem>({
     <>
       <div 
         ref={sidebarRef}
+        role="complementary"
+        aria-label="History"
+        inert={!isOpen}
         className={cn(
-          "fixed left-0 top-0 z-[55] flex h-full flex-col border-r backdrop-blur-xl transition-transform duration-300",
-          isQuiet
-            ? "w-72 border-black/[0.065] bg-[#f7f7f5]/95 shadow-[16px_0_48px_rgba(25,25,24,0.08)] dark:border-white/[0.08] dark:bg-[#151513]/95 dark:shadow-[16px_0_54px_rgba(0,0,0,0.32)]"
-            : "w-64 bg-background/95 shadow-2xl",
+          "fixed left-0 top-0 z-[55] flex h-full w-72 max-w-[calc(100vw-2rem)] flex-col border-r bg-card shadow-lg transition-transform duration-200",
           !isOpen && "-translate-x-full"
         )}
       >
@@ -169,19 +172,15 @@ export function HistorySidebar<T extends BaseHistoryItem>({
         )}>
           <h2 className={cn(
             "font-semibold",
-            isQuiet ? "text-sm tracking-[-0.01em] text-black/75 dark:text-white/75" : "text-lg"
+            isQuiet ? "text-sm tracking-[-0.01em] text-muted-foreground" : "text-lg"
           )}>
             {title}
           </h2>
           <Button
             variant="ghost"
             size="icon"
-            onClick={() => setIsOpen(false)}
-            className={cn(
-              "-mr-2 h-8 w-8",
-              isQuiet && "rounded-xl text-black/40 hover:bg-black/[0.05] hover:text-black dark:text-white/40 dark:hover:bg-white/[0.07] dark:hover:text-white"
-            )}
-            title="Close"
+            onClick={closeSidebar}
+            aria-label="Close history" data-drawer-close
           >
             <ChevronLeft size={16} />
           </Button>
@@ -209,18 +208,13 @@ export function HistorySidebar<T extends BaseHistoryItem>({
                   <div key={`${item.id}-${index}`} ref={isLast ? lastItemRef : null}>
                     <Link 
                       href={`${itemUrlPrefix}${item.id}`}
+                      aria-current={isActive ? "page" : undefined}
                       className={cn(
                         "group flex flex-col gap-1 transition-all",
                         isQuiet ? "rounded-xl p-2.5 text-[13px]" : "rounded-lg p-3 text-sm",
-                        isActive && isQuiet
-                          ? "bg-white font-medium text-black shadow-[0_1px_4px_rgba(25,25,24,0.08)] dark:bg-white/[0.09] dark:text-white dark:shadow-none"
-                          : isActive
-                            ? "bg-primary/10 text-primary font-medium"
-                            : isQuiet
-                              ? "text-black/52 hover:bg-black/[0.045] hover:text-black/80 dark:text-white/48 dark:hover:bg-white/[0.055] dark:hover:text-white/80"
-                              : "hover:bg-muted text-muted-foreground hover:text-foreground"
+                        isActive ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground"
                       )}
-                      onClick={() => setIsOpen(false)}
+                      onClick={closeSidebar}
                     >
                       <div className="flex items-start gap-2">
                         <div className={cn(
@@ -239,8 +233,8 @@ export function HistorySidebar<T extends BaseHistoryItem>({
                         </span>
                       </div>
                       <span className={cn(
-                        "text-[10px] opacity-70",
-                        isQuiet ? "ml-9 text-black/38 dark:text-white/35" : "ml-6"
+                        "text-xs text-muted-foreground",
+                        isQuiet ? "ml-9 text-muted-foreground" : "ml-6"
                       )}>
                         {formatDistanceToNow(new Date(item.createdAt), { addSuffix: true })}
                       </span>
@@ -265,7 +259,7 @@ export function HistorySidebar<T extends BaseHistoryItem>({
             "fixed inset-0 z-[50] md:hidden",
             isQuiet ? "bg-black/15 backdrop-blur-[2px]" : "bg-black/20 backdrop-blur-sm"
           )}
-          onClick={() => setIsOpen(false)}
+          onClick={closeSidebar}
         />
       )}
     </>

@@ -7,6 +7,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { ChevronLeft, Loader2, Search, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useDrawerFocus } from '@/hooks/use-drawer-focus';
 
 export function OutlinerHistorySidebar() {
   const [history, setHistory] = useState<any[]>([]);
@@ -18,6 +19,8 @@ export function OutlinerHistorySidebar() {
   const pathname = usePathname();
   const params = useParams();
   const sidebarRef = useRef<HTMLDivElement>(null);
+  const closeSidebar = useCallback(() => setIsOpen(false), []);
+  useDrawerFocus(sidebarRef, isOpen, closeSidebar);
   const observerRef = useRef<IntersectionObserver | null>(null);
 
   const fetchHistory = useCallback(async (isLoadMore = false) => {
@@ -94,16 +97,19 @@ export function OutlinerHistorySidebar() {
     <>
       <div 
         ref={sidebarRef}
+        role="complementary"
+        aria-label="History"
+        inert={!isOpen}
         className={cn(
-          "fixed left-0 top-0 z-[55] flex h-full w-72 flex-col border-r border-black/[0.07] bg-[#f7f7f5]/95 shadow-[8px_0_32px_rgba(25,25,24,0.08)] backdrop-blur-xl transition-transform duration-300 dark:border-white/[0.08] dark:bg-[#141413]/95 dark:shadow-[8px_0_36px_rgba(0,0,0,0.32)]",
+          "fixed left-0 top-0 z-[55] flex h-full w-72 max-w-[calc(100vw-2rem)] flex-col border-r bg-card shadow-lg transition-transform duration-200",
           !isOpen && "-translate-x-full"
         )}
       >
-        <div className="flex h-14 shrink-0 items-center justify-between border-b border-black/[0.06] px-4 dark:border-white/[0.07]">
+        <div className="flex h-14 shrink-0 items-center justify-between border-b px-4">
           <h2 className="text-sm font-semibold tracking-[-0.01em]">
-            Recent Outlines
+            Recent outlines
           </h2>
-          <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)} className="-mr-2 size-8 rounded-lg text-black/45 hover:bg-black/[0.06] dark:text-white/45 dark:hover:bg-white/[0.07]" title="Close">
+          <Button variant="ghost" size="icon" onClick={closeSidebar} aria-label="Close history" data-drawer-close>
             <ChevronLeft size={16} />
           </Button>
         </div>
@@ -130,20 +136,20 @@ export function OutlinerHistorySidebar() {
                       className={cn(
                         "group flex flex-col gap-1 rounded-xl p-2.5 text-sm transition-colors",
                         isQueryActive 
-                          ? "bg-black/[0.075] font-medium text-black dark:bg-white/[0.1] dark:text-white"
-                          : "text-black/52 hover:bg-black/[0.045] hover:text-black dark:text-white/52 dark:hover:bg-white/[0.06] dark:hover:text-white"
+                          ? "bg-muted font-medium text-foreground"
+                          : "text-muted-foreground hover:bg-accent hover:text-foreground"
                       )}
-                      onClick={() => setIsOpen(false)}
+                      onClick={closeSidebar}
                     >
                       <div className="flex items-start gap-2">
                         <div className="mt-0.5 shrink-0">
-                          <Search size={14} className="text-black/35 dark:text-white/35" />
+                          <Search size={14} className="text-muted-foreground" />
                         </div>
                         <span className="line-clamp-2 leading-tight font-medium">
                           {query.title}
                         </span>
                       </div>
-                      <span className="text-[10px] opacity-70 ml-6">
+                      <span className="text-xs text-muted-foreground ml-6">
                         {formatDistanceToNow(new Date(query.createdAt), { addSuffix: true })}
                       </span>
                     </Link>
@@ -160,14 +166,14 @@ export function OutlinerHistorySidebar() {
                               className={cn(
                                 "group flex flex-col gap-1 rounded-lg p-2 text-xs transition-colors",
                                 isDraftActive 
-                                  ? "bg-black/[0.075] font-medium text-black dark:bg-white/[0.1] dark:text-white"
-                                  : "text-black/48 hover:bg-black/[0.045] hover:text-black dark:text-white/48 dark:hover:bg-white/[0.06] dark:hover:text-white"
+                                  ? "bg-muted font-medium text-foreground"
+                                  : "text-muted-foreground hover:bg-accent hover:text-foreground"
                               )}
-                              onClick={() => setIsOpen(false)}
+                              onClick={closeSidebar}
                             >
                               <div className="flex items-start gap-2">
                                 <div className="mt-0.5 shrink-0">
-                                  <FileText size={12} className="text-black/32 dark:text-white/32" />
+                                  <FileText size={12} className="text-muted-foreground" />
                                 </div>
                                 <span className="line-clamp-2 leading-tight">
                                   {draft.title}
@@ -195,7 +201,7 @@ export function OutlinerHistorySidebar() {
       {isOpen && (
         <div 
           className="fixed inset-0 z-[50] bg-black/18 backdrop-blur-[2px] md:hidden"
-          onClick={() => setIsOpen(false)}
+          onClick={closeSidebar}
         />
       )}
     </>
