@@ -132,7 +132,7 @@ export function MessageList({ messages, messagesEndRef, isLoading, isStreaming }
 
     return (
         <div ref={messageListRef} className="h-full overflow-y-auto px-3 pb-6 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-black/15 hover:scrollbar-thumb-black/25 dark:scrollbar-thumb-white/15 dark:hover:scrollbar-thumb-white/25 sm:px-5">
-            <div className="mx-auto mt-5 max-w-3xl space-y-7">
+            <div className="mx-auto mt-5 max-w-[40rem] space-y-7 px-2">
                 {messages.map((message, index) => (
                     <motion.div
                         key={index}
@@ -148,8 +148,8 @@ export function MessageList({ messages, messagesEndRef, isLoading, isStreaming }
                             <motion.div
                                 className={`max-w-[88%] px-4 py-3 text-[15px] leading-7 sm:max-w-[82%]
                                 ${message.role === 'user'
-                                        ? 'ml-auto rounded-[22px] rounded-br-lg bg-black/[0.07] text-[#191918] dark:bg-white/[0.1] dark:text-[#f2f2ef]'
-                                        : 'max-w-full px-1 text-[#191918] dark:text-[#f2f2ef]'
+                                        ? 'ml-auto rounded-lg rounded-br-sm bg-muted text-foreground'
+                                        : 'max-w-full px-1 text-foreground'
                                     }`}
                                 style={{ pointerEvents: 'auto' }}
                             >
@@ -165,11 +165,11 @@ export function MessageList({ messages, messagesEndRef, isLoading, isStreaming }
                             </motion.div>
                             {message.role === 'assistant' && (
                                 <Button
-                                    variant="outline"
+                                    variant="ghost"
                                     size="icon"
-                                    className="ml-0 size-8 self-start rounded-lg border-0 bg-transparent text-black/35 shadow-none transition-colors hover:bg-black/[0.045] hover:text-black dark:text-white/35 dark:hover:bg-white/[0.06] dark:hover:text-white"
+                                    className="self-start text-muted-foreground hover:text-foreground"
                                     onClick={() => handleCopy(message.content)}
-                                    title="Copy message"
+                                    aria-label="Copy message"
                                 >
                                     <Copy className="h-3.5 w-3.5" />
                                 </Button>

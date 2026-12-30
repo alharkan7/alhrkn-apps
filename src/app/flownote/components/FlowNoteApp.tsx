@@ -41,6 +41,7 @@ import Sidebar from './Sidebar';
 import ContextMenu from './ContextMenu';
 import { INITIAL_NODES, NoteNode, ContextMenuProps } from '../types';
 import { Button } from '@/components/ui/button';
+import { useTheme } from '@/components/theme-provider';
 import { AppsHeader } from '@/components/apps-header';
 
 
@@ -223,7 +224,8 @@ function FlowEditor({ flownoteId, isOwner = true }: { flownoteId?: string, isOwn
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [copiedNode, setCopiedNode] = useState<NoteNode | null>(null);
   const [mounted, setMounted] = useState(false);
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const { resolvedTheme, setTheme } = useTheme();
+  const isDarkMode = resolvedTheme === 'dark';
   const [windowWidth, setWindowWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1024);
 
   // AI State
@@ -339,15 +341,8 @@ function FlowEditor({ flownoteId, isOwner = true }: { flownoteId?: string, isOwn
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Initialize theme after component mounts to avoid hydration mismatch
   useEffect(() => {
     setMounted(true);
-    const saved = localStorage.getItem('theme');
-    if (saved) {
-      setIsDarkMode(saved === 'dark');
-    } else {
-      setIsDarkMode(window.matchMedia('(prefers-color-scheme: dark)').matches);
-    }
   }, []);
 
   // Load initial nodes
@@ -432,21 +427,7 @@ function FlowEditor({ flownoteId, isOwner = true }: { flownoteId?: string, isOwn
     [nodes, selectedNodeId]
   );
 
-  // --- Theme Toggle ---
-  useEffect(() => {
-    if (!mounted) return; // Skip during SSR and initial render
-
-    const root = window.document.body;
-    root.classList.remove('light', 'dark');
-    if (isDarkMode) {
-      root.classList.add('dark');
-    } else {
-      root.classList.add('light');
-    }
-    localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
-  }, [isDarkMode, mounted]);
-
-  const toggleTheme = () => setIsDarkMode(!isDarkMode);
+  const toggleTheme = () => setTheme(isDarkMode ? 'light' : 'dark');
 
   // --- Keyboard Shortcuts ---
   useEffect(() => {
@@ -886,15 +867,15 @@ function FlowEditor({ flownoteId, isOwner = true }: { flownoteId?: string, isOwn
   );
 
   return (
-    <div className={`relative flex min-h-dvh w-screen overflow-hidden bg-[#f7f7f5] text-[#191918] dark:bg-[#10100f] dark:text-[#f2f2ef] ${isDarkMode ? 'dark' : ''}`} ref={ref} style={{ height: '100dvh' }}>
-      <div className="fixed left-0 right-0 top-0 z-50 border-b border-black/[0.06] bg-[#f7f7f5]/82 backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#10100f]/82">
+    <div className={`relative flex min-h-dvh w-full overflow-hidden bg-background text-foreground`} ref={ref} style={{ height: '100dvh' }}>
+      <div className="fixed left-0 right-0 top-0 z-50 bg-background">
         <AppsHeader
           leftButton={
             <Button
               variant="ghost"
               size="icon"
               onClick={() => window.dispatchEvent(new CustomEvent('toggleHistorySidebar'))}
-              className="sidebar-toggle size-9 rounded-xl text-black/60 hover:bg-black/[0.06] hover:text-black dark:text-white/60 dark:hover:bg-white/[0.08] dark:hover:text-white"
+              className="sidebar-toggle"
               aria-label="Open FlowNote history"
             >
               <Menu size={18} />
@@ -906,7 +887,7 @@ function FlowEditor({ flownoteId, isOwner = true }: { flownoteId?: string, isOwn
               variant="ghost"
               size="icon"
               onClick={toggleTheme}
-              className="size-9 rounded-xl border border-black/[0.06] bg-black/[0.025] text-black/55 shadow-none hover:bg-black/[0.06] hover:text-black dark:border-white/[0.08] dark:bg-white/[0.035] dark:text-white/55 dark:hover:bg-white/[0.08] dark:hover:text-white"
+              className="size-11"
               title={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
               aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
             >
@@ -940,7 +921,7 @@ function FlowEditor({ flownoteId, isOwner = true }: { flownoteId?: string, isOwn
         fitView
         minZoom={0.1}
         proOptions={{ hideAttribution: true }}
-        style={{ backgroundColor: isDarkMode ? '#10100f' : '#f7f7f5' }}
+        style={{ backgroundColor: 'hsl(var(--background))' }}
         onInit={(instance) => { (window as any).reactFlowInstance = instance; }}
       >
         <Background
@@ -1033,7 +1014,7 @@ function FlowEditor({ flownoteId, isOwner = true }: { flownoteId?: string, isOwn
           onClick={() => setIsAIDialogOpen(false)}
         >
           <div
-            className="mx-4 w-full max-w-lg scale-100 overflow-hidden rounded-2xl border border-black/[0.08] bg-[#fafaf8] p-6 shadow-2xl transition-all dark:border-white/[0.09] dark:bg-[#1a1a18]"
+            className="mx-4 w-full max-w-lg scale-100 overflow-hidden rounded-2xl border border-black/[0.08] bg-popover p-6 shadow-lg"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-center justify-between">
@@ -1049,7 +1030,7 @@ function FlowEditor({ flownoteId, isOwner = true }: { flownoteId?: string, isOwn
             </div>
 
             <textarea
-              className="custom-scrollbar mb-4 h-36 w-full resize-none rounded-xl border border-black/[0.08] bg-white p-4 text-[#191918] outline-none transition-shadow placeholder:text-black/30 focus:border-black/15 focus:ring-2 focus:ring-black/[0.05] dark:border-white/[0.09] dark:bg-[#111110] dark:text-[#f2f2ef] dark:placeholder:text-white/28 dark:focus:border-white/16 dark:focus:ring-white/[0.05]"
+              className="custom-scrollbar mb-4 h-36 w-full resize-none rounded-xl border border-black/[0.08] bg-white p-4 text-[#191918] outline-none transition-shadow placeholder:text-muted-foreground focus:border-black/15 focus:ring-2 focus:ring-black/[0.05] dark:border-white/[0.09] dark:bg-[#111110] dark:text-[#f2f2ef] dark:focus:border-white/16 dark:focus:ring-white/[0.05]"
               placeholder="e.g., Explain the process of photosynthesis, or Write a marketing strategy for a coffee shop..."
               value={aiPrompt}
               onChange={(e) => setAiPrompt(e.target.value)}
@@ -1074,7 +1055,7 @@ function FlowEditor({ flownoteId, isOwner = true }: { flownoteId?: string, isOwn
               <button
                 onClick={handleAIGenerate}
                 disabled={!aiPrompt.trim() || isGenerating}
-                className="flex items-center gap-2 rounded-xl bg-[#191918] px-5 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-black disabled:cursor-not-allowed disabled:opacity-30 dark:bg-[#f2f2ef] dark:text-[#191918] dark:hover:bg-white"
+                className="flex items-center gap-2 min-h-11 rounded-full bg-primary px-5 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isGenerating ? (
                   <>

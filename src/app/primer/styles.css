@@ -91,25 +91,22 @@
   max-width: none !important;
 }
 
-/* Reading-font cycling for the lesson body. The usePrimerFont hook sets
-   data-primer-font on <html>; each key swaps the typeface to shift the reading
-   vibe. The default (no attribute) keeps the app's Space Grotesk. Scoped to
-   .primer-markdown so only the lesson text changes, not the surrounding UI.
-   Inline/code keeps its own mono family. */
-[data-primer-font="serif"] .primer-markdown,
-[data-primer-font="serif"] .primer-bibliography {
+/* A saved choice takes precedence over the lesson's tone. Modern inherits
+   the app font, and code retains its own monospace font. */
+:is(html[data-primer-font="serif"], html:not([data-primer-font]) [data-primer-default-font="serif"])
+  :is(.primer-markdown, .primer-bibliography) {
   font-family: Georgia, Cambria, 'Times New Roman', Times, serif;
 }
-[data-primer-font="rounded"] .primer-markdown,
-[data-primer-font="rounded"] .primer-bibliography {
+:is(html[data-primer-font="rounded"], html:not([data-primer-font]) [data-primer-default-font="rounded"])
+  :is(.primer-markdown, .primer-bibliography) {
   font-family: var(--font-primer-rounded), ui-rounded, 'Segoe UI', system-ui, sans-serif;
 }
-[data-primer-font="lexend"] .primer-markdown,
-[data-primer-font="lexend"] .primer-bibliography {
+:is(html[data-primer-font="lexend"], html:not([data-primer-font]) [data-primer-default-font="lexend"])
+  :is(.primer-markdown, .primer-bibliography) {
   font-family: var(--font-primer-lexend), system-ui, -apple-system, sans-serif;
 }
-[data-primer-font="mono"] .primer-markdown,
-[data-primer-font="mono"] .primer-bibliography {
+:is(html[data-primer-font="mono"], html:not([data-primer-font]) [data-primer-default-font="mono"])
+  :is(.primer-markdown, .primer-bibliography) {
   font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
 }
 

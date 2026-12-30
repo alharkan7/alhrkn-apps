@@ -90,21 +90,20 @@ export function ChatInput({
                     </div>
                 )}
                 <div className="relative mx-auto w-full max-w-2xl">
-                    <div className="absolute -inset-px rounded-[25px] bg-gradient-to-b from-black/[0.09] to-black/[0.03] dark:from-white/[0.13] dark:to-white/[0.04]" />
-                    <div className="absolute inset-x-8 -bottom-5 h-14 rounded-full bg-black/[0.07] blur-2xl dark:bg-black/35" />
                     <Form {...form}>
                         <form 
                             onSubmit={handleSubmit} 
                             data-focused={isFocused}
-                            className="relative z-10 flex w-full flex-col gap-2 rounded-[24px] bg-white p-3 shadow-[0_14px_44px_rgba(25,25,24,0.09),0_2px_8px_rgba(25,25,24,0.04)] transition-shadow duration-300 focus-within:shadow-[0_18px_54px_rgba(25,25,24,0.13),0_0_0_3px_rgba(59,130,246,0.08)] dark:bg-[#1b1b19] dark:shadow-[0_18px_50px_rgba(0,0,0,0.32)] dark:focus-within:shadow-[0_22px_60px_rgba(0,0,0,0.45),0_0_0_3px_rgba(96,165,250,0.1)] sm:p-4"
+                            className="relative z-10 flex w-full flex-col gap-2 app-surface p-3 transition-colors duration-200 sm:p-4"
                         >
                         <textarea
                             ref={inputRef}
                             value={input}
                             onChange={(e) => setInput(e.target.value)}
                             onKeyDown={handleKeyDown}
+                            aria-label="Message"
                             placeholder={file ? "Add a message..." : "Send a message..."}
-                            className="max-h-[160px] min-h-[52px] w-full resize-none overflow-y-auto border-0 bg-transparent px-2 py-2 text-[16px] leading-6 text-[#191918] outline-none placeholder:text-black/27 focus:ring-0 focus:ring-offset-0 focus-visible:ring-0 focus-visible:ring-offset-0 disabled:opacity-50 dark:text-[#f2f2ef] dark:placeholder:text-white/25 sm:px-3"
+                            className="max-h-[160px] min-h-[52px] w-full resize-none overflow-y-auto border-0 bg-transparent px-2 py-2 text-[16px] leading-6 text-foreground outline-none placeholder:text-muted-foreground focus:ring-0 focus:ring-offset-0 focus-visible:ring-0 focus-visible:ring-offset-0 disabled:opacity-50 sm:px-3"
                             onFocus={handleFocus}
                             onBlur={handleBlur}
                             rows={1}
@@ -127,7 +126,7 @@ export function ChatInput({
                                     type="button"
                                     variant="ghost"
                                     onClick={(e) => handleFileClick('image', e)}
-                                    className="size-9 shrink-0 rounded-xl border border-black/[0.065] bg-black/[0.025] p-2 text-black/45 shadow-none hover:bg-black/[0.055] hover:text-black dark:border-white/[0.08] dark:bg-white/[0.035] dark:text-white/45 dark:hover:bg-white/[0.07] dark:hover:text-white"
+                                    className="size-11 shrink-0 p-2"
                                     disabled={isLoading || !!file}
                                     aria-label="Attach image"
                                 >
@@ -136,7 +135,7 @@ export function ChatInput({
                             </div>
                             <Button
                                 type="submit"
-                                className="group size-10 shrink-0 rounded-xl bg-[#191918] p-2 text-white shadow-[0_2px_8px_rgba(25,25,24,0.16)] transition-all hover:-translate-y-px hover:bg-black hover:shadow-[0_5px_14px_rgba(25,25,24,0.2)] disabled:translate-y-0 disabled:opacity-30 disabled:shadow-none dark:bg-[#f2f2ef] dark:text-[#191918] dark:hover:bg-white"
+                                className="group size-11 shrink-0 p-2"
                                 disabled={isLoading || (!input.trim() && (!file || !file.uploaded))}
                                 aria-label="Send message"
                             >

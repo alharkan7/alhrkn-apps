@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { Providers } from "@/components/providers"
 
 export const metadata: Metadata = {
   title: 'Automatic Discourse Identifier',
@@ -22,13 +21,5 @@ export default function DNAnalyzerLayout({
 }: {
   children: React.ReactNode
 }) {
-  return (
-    <Providers>
-      <div className="min-h-screen bg-[#f3f3f0] dark:bg-[#10100f]">
-        <main className="w-full">
-          {children}
-        </main>
-      </div>
-    </Providers>
-  )
+  return <main>{children}</main>
 }

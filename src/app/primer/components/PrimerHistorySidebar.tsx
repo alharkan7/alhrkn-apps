@@ -7,6 +7,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { ChevronLeft, ChevronRight, GraduationCap, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useDrawerFocus } from '@/hooks/use-drawer-focus';
 import { toTitleCase } from '../lib/title-case';
 
 interface TreeNode {
@@ -41,8 +42,10 @@ export function PrimerHistorySidebar() {
   const pathname = usePathname();
   const params = useParams();
   const currentId = params?.id as string | undefined;
-  const sidebarRef = useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = useState(false);
+  const sidebarRef = useRef<HTMLDivElement>(null);
+  const closeSidebar = useCallback(() => setIsOpen(false), []);
+  useDrawerFocus(sidebarRef, isOpen, closeSidebar);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [branches, setBranches] = useState<Record<string, BranchState>>({ root: emptyBranch() });
 
@@ -154,18 +157,18 @@ export function PrimerHistorySidebar() {
         <div className="group flex w-full items-start gap-1 rounded-xl py-1 pr-2 transition-colors hover:bg-black/[0.035] dark:hover:bg-white/[0.045]" style={{ paddingLeft: 8 + depth * 16 }}>
           <Link
             href={`/primer/${node.id}`}
-            onClick={() => setIsOpen(false)}
+            onClick={closeSidebar}
             className={cn(
               'flex min-w-0 flex-1 items-start gap-2 rounded-lg px-1.5 py-1.5 text-sm',
               currentId === node.id
-                ? 'bg-black/[0.075] font-medium text-black dark:bg-white/[0.1] dark:text-white'
+                ? 'bg-muted font-medium text-foreground'
                 : 'text-black/52 hover:text-black dark:text-white/52 dark:hover:text-white',
             )}
           >
-            <GraduationCap className="mt-0.5 size-4 shrink-0 text-black/35 dark:text-white/35" />
+            <GraduationCap className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
             <span className="min-w-0">
               <span className="block max-w-[230px] truncate leading-tight">{title}</span>
-              <span className="mt-0.5 block text-[10px] opacity-70">{relativeTime}{node.childCount > 0 ? ` · ${node.childCount} ${node.childCount === 1 ? 'child' : 'children'}` : ''}</span>
+              <span className="mt-0.5 block text-xs text-muted-foreground">{relativeTime}{node.childCount > 0 ? ` · ${node.childCount} ${node.childCount === 1 ? 'child' : 'children'}` : ''}</span>
             </span>
           </Link>
           {node.hasChildren && (
@@ -200,14 +203,17 @@ export function PrimerHistorySidebar() {
     <>
       <div
         ref={sidebarRef}
+        role="complementary"
+        aria-label="History"
+        inert={!isOpen}
         className={cn(
-          'fixed left-0 top-0 z-[55] flex h-full w-72 -translate-x-full flex-col border-r border-black/[0.07] bg-[#f7f7f5]/95 shadow-[8px_0_32px_rgba(25,25,24,0.08)] backdrop-blur-xl transition-transform duration-300 dark:border-white/[0.08] dark:bg-[#141413]/95 dark:shadow-[8px_0_36px_rgba(0,0,0,0.32)]',
-          isOpen && 'translate-x-0',
+          'fixed left-0 top-0 z-[55] flex h-full w-72 max-w-[calc(100vw-2rem)] flex-col border-r bg-card shadow-lg transition-transform duration-200',
+          !isOpen && '-translate-x-full',
         )}
       >
-        <div className="flex h-14 shrink-0 items-center justify-between border-b border-black/[0.06] px-4 dark:border-white/[0.07]">
-          <h2 className="text-sm font-semibold tracking-[-0.01em]">Recent Lessons</h2>
-          <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)} className="size-8 rounded-lg text-black/45 hover:bg-black/[0.06] dark:text-white/45 dark:hover:bg-white/[0.07]" title="Close">
+        <div className="flex h-14 shrink-0 items-center justify-between border-b px-4">
+          <h2 className="text-sm font-semibold tracking-[-0.01em]">Recent lessons</h2>
+          <Button variant="ghost" size="icon" onClick={closeSidebar} aria-label="Close history" data-drawer-close>
             <ChevronLeft size={16} />
           </Button>
         </div>
@@ -230,7 +236,7 @@ export function PrimerHistorySidebar() {
           </div>
         </div>
       </div>
-      {isOpen && <div className="fixed inset-0 z-[50] bg-black/18 backdrop-blur-[2px] md:hidden" onClick={() => setIsOpen(false)} />}
+      {isOpen && <div className="fixed inset-0 z-[50] bg-black/18 backdrop-blur-[2px] md:hidden" onClick={closeSidebar} />}
     </>
   );
 }

@@ -1,5 +1,6 @@
-import { htmlToText } from '@/lib/html-text';
 "use client";
+
+import { htmlToText } from '@/lib/html-text';
 
 // Types kept simple here to avoid cross-file coupling
 export type ResearchIdea = {

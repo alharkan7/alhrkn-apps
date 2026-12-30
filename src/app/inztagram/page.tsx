@@ -126,24 +126,15 @@ export default function InztagramPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-[#f7f7f5] font-sans text-[#191918] dark:bg-[#10100f] dark:text-[#f2f2ef]">
-      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(255,255,255,0.98),rgba(247,247,245,0.72)_42%,rgba(238,239,235,0.82)_100%)] dark:bg-[radial-gradient(circle_at_50%_35%,rgba(37,37,34,0.75),rgba(16,16,15,1)_60%)]" />
-        <div className="absolute inset-0 opacity-[0.32] [background-image:radial-gradient(rgba(25,25,24,0.18)_0.7px,transparent_0.7px)] [background-size:18px_18px] [mask-image:linear-gradient(to_bottom,black,transparent_82%)] dark:opacity-[0.14] dark:[background-image:radial-gradient(rgba(255,255,255,0.35)_0.7px,transparent_0.7px)]" />
-        <motion.div
-          className="absolute left-1/2 top-[31%] h-72 w-72 -translate-x-1/2 rounded-full bg-blue-400/[0.07] blur-3xl dark:bg-blue-500/[0.08]"
-          animate={prefersReducedMotion ? undefined : { scale: [1, 1.08, 1], opacity: [0.45, 0.7, 0.45] }}
-          transition={prefersReducedMotion ? undefined : { duration: 9, repeat: Infinity, ease: 'easeInOut' }}
-        />
-      </div>
+    <div className="relative flex min-h-dvh flex-col overflow-x-hidden bg-background font-sans text-foreground">
 
-      <div className="fixed left-0 right-0 top-0 z-50 border-b border-black/[0.06] bg-[#f7f7f5]/80 backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#10100f]/80">
+      <div className="fixed left-0 right-0 top-0 z-50 bg-background">
         <AppsHeader
           leftButton={
             <Button
               variant="ghost"
               size="icon"
-              className="sidebar-toggle size-9 rounded-xl text-black/60 hover:bg-black/[0.06] hover:text-black dark:text-white/60 dark:hover:bg-white/[0.08] dark:hover:text-white"
+              className="sidebar-toggle"
               onClick={() => window.dispatchEvent(new Event('toggleInztagramHistorySidebar'))}
               aria-label="Open diagram history"
             >
@@ -160,7 +151,7 @@ export default function InztagramPage() {
         <AnimatePresence mode="wait" initial={false}>
           <motion.section
             key="diagram-input"
-            initial={prefersReducedMotion ? false : 'hidden'}
+            initial={false}
             animate="visible"
             exit={{ opacity: 0, y: -16 }}
             variants={{
@@ -174,8 +165,8 @@ export default function InztagramPage() {
               transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
               className="mx-auto mb-6 max-w-2xl text-center sm:mb-7"
             >
-              <h1 className="text-balance text-[2.5rem] font-semibold leading-[1.2] tracking-[-0.05em] sm:text-5xl sm:leading-[1]">
-                Create Diagram Instantly
+              <h1 className="app-title text-balance">
+                Create a diagram
               </h1>
             </motion.div>
 
@@ -184,8 +175,6 @@ export default function InztagramPage() {
               transition={{ duration: 0.52, ease: [0.22, 1, 0.36, 1] }}
               className="relative mx-auto w-full max-w-2xl"
             >
-              <div className="absolute -inset-px rounded-[25px] bg-gradient-to-b from-black/[0.09] to-black/[0.03] dark:from-white/[0.13] dark:to-white/[0.04]" />
-              <div className="absolute inset-x-8 -bottom-5 h-14 rounded-full bg-black/[0.08] blur-2xl dark:bg-black/40" />
               <div className="relative">
                 {pdfFile && (
                   <div className="mb-2 flex w-full flex-col items-center">
@@ -212,7 +201,8 @@ export default function InztagramPage() {
                 <motion.div
                   initial={{ opacity: 0, y: -4 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="mt-4 rounded-xl border border-red-500/15 bg-red-500/[0.06] px-4 py-3 text-center text-sm text-red-600 dark:text-red-400"
+                  role="alert"
+                  className="mt-4 rounded-lg border border-destructive/20 px-4 py-3 text-sm text-destructive"
                 >
                   {error.length > 200 ? error.slice(0, 200) + '…' : error}
                 </motion.div>
@@ -222,8 +212,8 @@ export default function InztagramPage() {
             <motion.div
               variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0 } }}
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="mx-auto mt-5 hidden max-w-2xl grid-cols-1 gap-2 sm:grid sm:grid-cols-3"
-              aria-label="Starter ideas"
+              className="mx-auto mt-5 grid max-w-2xl grid-cols-1 gap-1 sm:grid-cols-3"
+              aria-label="Examples"
             >
               {STARTER_PROMPTS.map(({ icon: Icon, label, prompt }) => (
                 <motion.button
@@ -232,15 +222,10 @@ export default function InztagramPage() {
                   whileHover={prefersReducedMotion ? undefined : { y: -2 }}
                   whileTap={prefersReducedMotion ? undefined : { scale: 0.985 }}
                   onClick={() => setInput(prompt)}
-                  className="group flex items-center gap-3 rounded-2xl border border-black/[0.065] bg-white/45 px-3.5 py-3 text-left shadow-[0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-sm transition-colors hover:border-black/[0.11] hover:bg-white/80 dark:border-white/[0.08] dark:bg-white/[0.025] dark:hover:border-white/[0.14] dark:hover:bg-white/[0.055]"
+                  className="flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-left text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                 >
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-black/[0.045] text-black/55 transition-colors group-hover:bg-blue-500/10 group-hover:text-blue-600 dark:bg-white/[0.06] dark:text-white/55 dark:group-hover:bg-blue-400/10 dark:group-hover:text-blue-300">
-                    <Icon size={15} />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-xs font-semibold text-black/70 dark:text-white/70">{label}</span>
-                    <span className="mt-0.5 block truncate text-[11px] text-black/38 dark:text-white/35">Try an example</span>
-                  </span>
+                  <Icon size={16} className="shrink-0" aria-hidden="true" />
+                  <span className="text-sm">{label}</span>
                 </motion.button>
               ))}
             </motion.div>
@@ -248,7 +233,7 @@ export default function InztagramPage() {
         </AnimatePresence>
       </main>
 
-      <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-black/[0.045] bg-[#f7f7f5]/70 py-1 text-center text-xs text-black/45 backdrop-blur-lg dark:border-white/[0.06] dark:bg-[#10100f]/70 dark:text-white/40">
+      <div className="app-footer-flow">
         <div className="flex-none">
           <AppsFooter />
         </div>

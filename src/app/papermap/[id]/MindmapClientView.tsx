@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useState, useRef } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { MindMapProvider, PdfViewerProvider } from '../context';
 import { useMindMap } from '../hooks/useMindMap';
 import MindMapFlow from '../components/MindMapFlow';
@@ -33,7 +33,6 @@ interface MindmapViewLayoutProps {
 import { toast } from 'sonner';
 
 const MindmapViewLayout: React.FC<MindmapViewLayoutProps> = ({ mindMap, isOwner = true, mindmapId }) => {
-  const prefersReducedMotion = useReducedMotion();
   const {
     viewMode,
     closeViewer,
@@ -68,16 +67,8 @@ const MindmapViewLayout: React.FC<MindmapViewLayoutProps> = ({ mindMap, isOwner 
   return (
     <MindMapProvider value={mindMap}>
       <ReactFlowProvider>
-        <div className="relative flex h-[100dvh] flex-col overflow-hidden bg-[#f7f7f5] font-sans text-[#191918] dark:bg-[#10100f] dark:text-[#f2f2ef]">
+        <div className="relative flex h-[100dvh] flex-col overflow-hidden bg-background font-sans text-foreground">
           {/* --- Ambient Background --- */}
-          <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,rgba(255,255,255,0.98),rgba(247,247,245,0.72)_44%,rgba(238,239,235,0.82)_100%)] dark:bg-[radial-gradient(circle_at_50%_38%,rgba(37,37,34,0.72),rgba(16,16,15,1)_62%)]" />
-            <motion.div
-              className="absolute left-1/2 top-[34%] h-72 w-72 -translate-x-1/2 rounded-full bg-blue-400/[0.06] blur-3xl dark:bg-blue-500/[0.07]"
-              animate={prefersReducedMotion ? undefined : { scale: [1, 1.07, 1], opacity: [0.4, 0.65, 0.4] }}
-              transition={prefersReducedMotion ? undefined : { duration: 10, repeat: Infinity, ease: 'easeInOut' }}
-            />
-          </div>
 
           <div className="relative z-10 flex h-full w-full flex-col pt-14">
             <TopBar />

@@ -1,17 +1,17 @@
 import type { Metadata } from 'next'
 import './globals.css'
 import { ThemeProvider } from "@/components/theme-provider"
-import { Toaster } from "@/components/ui/sonner"
-import { Space_Grotesk } from 'next/font/google';
+import { Providers } from "@/components/providers"
+import { Hanken_Grotesk } from 'next/font/google';
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Analytics } from "@vercel/analytics/next"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 
-const spaceGrotesk = Space_Grotesk({
+const hankenGrotesk = Hanken_Grotesk({
   subsets: ['latin'],
   display: 'swap',
-  variable: '--font-space-grotesk',
-  weight: ['300', '400', '500', '600', '700'],
+  variable: '--font-hanken-grotesk',
+  weight: 'variable',
 });
 
 const title = "Research & Learning Apps"
@@ -47,8 +47,8 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={spaceGrotesk.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
-      <body className={`${spaceGrotesk.className} font-sans`} suppressHydrationWarning>
+    <html lang="en" className={hankenGrotesk.variable} suppressHydrationWarning>
+      <body className={`${hankenGrotesk.className} font-sans`} suppressHydrationWarning>
         <TooltipProvider>
           <ThemeProvider
             attribute="class"
@@ -56,8 +56,7 @@ export default function RootLayout({
             enableSystem
             disableTransitionOnChange
           >
-            {children}
-            <Toaster position="top-center"/>
+            <Providers>{children}</Providers>
             <Analytics />
             <SpeedInsights />
           </ThemeProvider>

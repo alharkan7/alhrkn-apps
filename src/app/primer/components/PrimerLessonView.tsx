@@ -210,7 +210,7 @@ export function PrimerLessonView(props: PrimerLessonViewProps) {
   return (
     <TooltipProvider primerId={id} glossary={glossary} lessonText={bodyText} onExplanationSaved={handleExplanationSaved} options={options}>
       <div id="document-wrapper">
-      <article className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+      <article className="app-column py-8">
         <PrimerBreadcrumbs items={breadcrumbs} />
         {phase === 'error' ? (
           <div className="flex flex-col items-center justify-center gap-3 py-24 text-center">

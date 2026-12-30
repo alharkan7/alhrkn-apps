@@ -18,22 +18,12 @@ export function DiagramViewer({ initialCode, initialType, initialDescription, fi
 
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground overflow-hidden relative font-sans">
-      {/* --- Ambient Background --- */}
-      <div className="fixed inset-0 w-screen h-screen z-0 pointer-events-none overflow-hidden">
-        {/* Animated Orbs */}
-        <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full bg-indigo-500/10 dark:bg-indigo-900/20 blur-[120px] mix-blend-screen animate-pulse" style={{ animationDuration: '8s' }} />
-        <div className="absolute bottom-[-20%] right-[-10%] w-[60%] h-[60%] rounded-full bg-blue-500/10 dark:bg-blue-900/20 blur-[150px] mix-blend-screen animate-pulse" style={{ animationDuration: '12s', animationDelay: '2s' }} />
-        <div className="absolute top-[20%] right-[10%] w-[30%] h-[30%] rounded-full bg-cyan-500/10 dark:bg-cyan-900/10 blur-[100px] mix-blend-screen animate-pulse" style={{ animationDuration: '10s', animationDelay: '4s' }} />
-        
-        {/* Subtle Grid overlay */}
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:14px_24px]"></div>
-      </div>
 
-      <div className="fixed top-0 left-0 right-0 z-50 bg-background/60 backdrop-blur-xl border-b">
+      <div className="fixed top-0 left-0 right-0 z-50 bg-background">
         <AppsHeader
           leftButton={(
             <div className="flex items-center gap-2">
-              <Button variant="ghost" size="icon" className="sidebar-toggle" onClick={() => window.dispatchEvent(new Event('toggleInztagramHistorySidebar'))}>
+              <Button variant="ghost" size="icon" className="sidebar-toggle" aria-label="Open diagram history" onClick={() => window.dispatchEvent(new Event('toggleInztagramHistorySidebar'))}>
                 <Menu size={20} />
               </Button>
               <AlertDialog>
@@ -88,7 +78,7 @@ export function DiagramViewer({ initialCode, initialType, initialDescription, fi
             </motion.div>
         </AnimatePresence>
       </div>
-      <div className="fixed bottom-0 left-0 right-0 py-1 px-0 text-center text-gray-600 text-xs bg-background/60 backdrop-blur-md z-50">
+      <div className="app-footer-flow">
         <div className="flex-none">
           <AppsFooter />
         </div>

@@ -6,7 +6,8 @@ import { usePrimerFont } from '../hooks/usePrimerFont';
 
 export function PrimerFontButton() {
   const { font, cycleFont } = usePrimerFont();
-  const hint = `Reading font: ${font.label}. Click to switch.`;
+  const label = font?.label ?? 'Default';
+  const hint = `Reading font: ${label}. Click to switch.`;
 
   return (
     <Button
@@ -19,7 +20,7 @@ export function PrimerFontButton() {
       onClick={cycleFont}
     >
       <Type className="h-4 w-4" />
-      <span className="hidden sm:inline">{font.label}</span>
+      <span className="hidden sm:inline">{font?.label ?? 'Reading font'}</span>
     </Button>
   );
 }

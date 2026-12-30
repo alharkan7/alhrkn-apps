@@ -592,7 +592,7 @@ const InputForm: React.FC<InputFormProps> = ({
                         }}
                         tabIndex={0} // Make the form focusable
                         data-focused={isFocused}
-                        className={`relative mx-auto flex w-full max-w-2xl flex-col rounded-[24px] bg-white p-3 shadow-[0_14px_44px_rgba(25,25,24,0.09),0_2px_8px_rgba(25,25,24,0.04)] outline-none transition-[box-shadow,transform] duration-300 dark:bg-[#1b1b19] dark:shadow-[0_18px_50px_rgba(0,0,0,0.32)] sm:p-4 ${isFocused ? 'shadow-[0_18px_54px_rgba(25,25,24,0.13),0_0_0_3px_rgba(59,130,246,0.11)] dark:shadow-[0_22px_60px_rgba(0,0,0,0.45),0_0_0_3px_rgba(96,165,250,0.12)]' : ''} ${isDragging ? 'ring-2 ring-blue-500/40' : ''}`}
+                        className={`relative mx-auto flex w-full max-w-2xl flex-col app-surface p-3 outline-none transition-colors duration-300 sm:p-4 ${isDragging ? 'ring-2 ring-ring' : ''}`}
                     >
                         {/* {inputMode === 'file' && (
                             <div
@@ -662,8 +662,9 @@ const InputForm: React.FC<InputFormProps> = ({
                                 ref={urlTextareaRef}
                                 value={url}
                                 onChange={handleUrlChange}
+                                aria-label="Source URL"
                                 placeholder="https://example.com/paper.pdf"
-                                className="my-1 min-h-[92px] max-h-[180px] w-full resize-none overflow-y-auto border-none bg-transparent px-2 py-3 text-[17px] leading-7 text-[#191918] shadow-none outline-none placeholder:text-black/27 focus-visible:ring-0 focus-visible:ring-offset-0 dark:text-[#f2f2ef] dark:placeholder:text-white/25 sm:px-3 sm:text-lg"
+                                className="my-1 min-h-[92px] max-h-[180px] w-full resize-none overflow-y-auto border-none bg-transparent px-2 py-3 text-[17px] leading-7 text-foreground shadow-none outline-none placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0 sm:px-3 sm:text-lg"
                                 onFocus={handleFocus}
                                 onBlur={handleBlur}
                                 rows={1}
@@ -677,8 +678,9 @@ const InputForm: React.FC<InputFormProps> = ({
                                 ref={textareaRef}
                                 value={text}
                                 onChange={handleTextChange}
+                                aria-label="Mind map topic"
                                 placeholder="Enter a topic, question, or idea…"
-                                className="my-1 min-h-[92px] max-h-[240px] w-full resize-none overflow-y-auto border-none bg-transparent px-2 py-3 text-[17px] leading-7 text-[#191918] shadow-none outline-none placeholder:text-black/27 focus-visible:ring-0 focus-visible:ring-offset-0 dark:text-[#f2f2ef] dark:placeholder:text-white/25 sm:px-3 sm:text-lg"
+                                className="my-1 min-h-[92px] max-h-[240px] w-full resize-none overflow-y-auto border-none bg-transparent px-2 py-3 text-[17px] leading-7 text-foreground shadow-none outline-none placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0 sm:px-3 sm:text-lg"
                                 onFocus={handleFocus}
                                 onBlur={handleBlur}
                                 rows={1}
@@ -718,14 +720,14 @@ const InputForm: React.FC<InputFormProps> = ({
                                         </TabsTrigger> */}
                                         <TabsTrigger
                                             value="text"
-                                            className="relative rounded-lg border-0 bg-transparent px-3 py-1.5 text-xs font-medium text-black/42 shadow-none transition-colors hover:text-black/70 data-[state=active]:bg-transparent data-[state=active]:text-white data-[state=active]:shadow-none dark:text-white/40 dark:hover:text-white/70 dark:data-[state=active]:text-[#191918] md:px-3.5"
+                                            className="relative rounded-lg border-0 bg-transparent px-3 py-1.5 text-xs font-medium text-black/42 shadow-none transition-colors hover:text-black/70 data-[state=active]:bg-transparent data-[state=active]:text-white data-[state=active]:shadow-none dark:text-white/40 dark:hover:text-white/70 dark:data-[state=active]:text-foreground md:px-3.5"
                                             disabled={isFormDisabled}
                                             aria-disabled={isFormDisabled}
                                         >
                                             {inputMode === 'text' && (
                                                 <motion.span
                                                     layoutId="papermap-input-mode"
-                                                    className="absolute inset-0 rounded-lg bg-[#191918] shadow-[0_2px_7px_rgba(25,25,24,0.18)] dark:bg-[#f2f2ef] dark:shadow-[0_2px_8px_rgba(0,0,0,0.28)]"
+                                                    className="absolute inset-0 rounded-lg bg-primary"
                                                     transition={{ type: 'spring', stiffness: 440, damping: 34 }}
                                                 />
                                             )}
@@ -733,14 +735,14 @@ const InputForm: React.FC<InputFormProps> = ({
                                         </TabsTrigger>
                                         <TabsTrigger
                                             value="url"
-                                            className="relative rounded-lg border-0 bg-transparent px-3 py-1.5 text-xs font-medium text-black/42 shadow-none transition-colors hover:text-black/70 data-[state=active]:bg-transparent data-[state=active]:text-white data-[state=active]:shadow-none dark:text-white/40 dark:hover:text-white/70 dark:data-[state=active]:text-[#191918] md:px-3.5"
+                                            className="relative rounded-lg border-0 bg-transparent px-3 py-1.5 text-xs font-medium text-black/42 shadow-none transition-colors hover:text-black/70 data-[state=active]:bg-transparent data-[state=active]:text-white data-[state=active]:shadow-none dark:text-white/40 dark:hover:text-white/70 dark:data-[state=active]:text-foreground md:px-3.5"
                                             disabled={isFormDisabled}
                                             aria-disabled={isFormDisabled}
                                         >
                                             {inputMode === 'url' && (
                                                 <motion.span
                                                     layoutId="papermap-input-mode"
-                                                    className="absolute inset-0 rounded-lg bg-[#191918] shadow-[0_2px_7px_rgba(25,25,24,0.18)] dark:bg-[#f2f2ef] dark:shadow-[0_2px_8px_rgba(0,0,0,0.28)]"
+                                                    className="absolute inset-0 rounded-lg bg-primary"
                                                     transition={{ type: 'spring', stiffness: 440, damping: 34 }}
                                                 />
                                             )}
@@ -771,7 +773,7 @@ const InputForm: React.FC<InputFormProps> = ({
 
                             <Button
                                 type="submit"
-                                className="group h-10 shrink-0 rounded-xl bg-[#191918] px-3.5 font-semibold text-white shadow-[0_2px_8px_rgba(25,25,24,0.16)] transition-all hover:-translate-y-px hover:bg-black hover:shadow-[0_5px_14px_rgba(25,25,24,0.2)] disabled:translate-y-0 disabled:opacity-30 dark:bg-[#f2f2ef] dark:text-[#191918] dark:hover:bg-white sm:px-4"
+                                className="group h-11 shrink-0 px-3.5 sm:px-4"
                                 disabled={isCreateButtonDisabled}
                                 aria-label="Create mindmap"
                             >

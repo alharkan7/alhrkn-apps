@@ -12,7 +12,7 @@ import { AppsHeader } from '@/components/apps-header'
 import { useFileUpload } from '../hooks/useFileUpload';
 import { usePathname } from 'next/navigation'
 import { Message } from '../types/types'
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { PrimerFontButton } from '@/app/primer/components/PrimerFontButton'
 
 import { toast } from 'sonner'
@@ -24,7 +24,6 @@ interface ChatInterfaceProps {
 }
 
 export function ChatInterface({ initialMessages = [], initialSessionId, isOwner = true }: ChatInterfaceProps) {
-    const prefersReducedMotion = useReducedMotion();
     const { messages, isLoading, isStreaming, sendMessage, sessionId } = useChatMessages(initialMessages, initialSessionId);
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -121,24 +120,15 @@ export function ChatInterface({ initialMessages = [], initialSessionId, isOwner 
     };
 
     return (
-        <div className="relative flex h-[100dvh] flex-col overflow-hidden bg-[#f7f7f5] font-sans text-[#191918] dark:bg-[#10100f] dark:text-[#f2f2ef]">
-            <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,rgba(255,255,255,0.98),rgba(247,247,245,0.72)_44%,rgba(238,239,235,0.82)_100%)] dark:bg-[radial-gradient(circle_at_50%_38%,rgba(37,37,34,0.72),rgba(16,16,15,1)_62%)]" />
-                <div className="absolute inset-0 opacity-[0.24] [background-image:radial-gradient(rgba(25,25,24,0.16)_0.7px,transparent_0.7px)] [background-size:18px_18px] [mask-image:linear-gradient(to_bottom,black,transparent_76%)] dark:opacity-[0.1] dark:[background-image:radial-gradient(rgba(255,255,255,0.35)_0.7px,transparent_0.7px)]" />
-                <motion.div
-                    className="absolute left-1/2 top-[38%] size-72 -translate-x-1/2 rounded-full bg-blue-400/[0.045] blur-3xl dark:bg-blue-500/[0.055]"
-                    animate={prefersReducedMotion ? undefined : { scale: [1, 1.06, 1], opacity: [0.3, 0.5, 0.3] }}
-                    transition={prefersReducedMotion ? undefined : { duration: 12, repeat: Infinity, ease: 'easeInOut' }}
-                />
-            </div>
+        <div className="relative flex h-[100dvh] flex-col overflow-hidden bg-background font-sans text-foreground">
 
-            <div className="fixed left-0 right-0 top-0 z-50 border-b border-black/[0.06] bg-[#f7f7f5]/80 backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#10100f]/80">
+            <div className="fixed left-0 right-0 top-0 z-50 bg-background">
                 <AppsHeader 
                     title={
                         <Link
                             href="/chat"
                             title="Back to Chat"
-                            className="inline-flex items-center text-sm font-semibold tracking-[-0.01em] text-[#191918] no-underline transition-opacity hover:opacity-65 dark:text-[#f2f2ef]"
+                            className="inline-flex items-center text-sm font-semibold tracking-[-0.01em] text-foreground no-underline transition-opacity hover:opacity-65"
                         >
                             Chat
                         </Link>
@@ -148,7 +138,7 @@ export function ChatInterface({ initialMessages = [], initialSessionId, isOwner 
                             variant="ghost"
                             size="icon"
                             onClick={() => window.dispatchEvent(new CustomEvent('toggleChatHistorySidebar'))}
-                            className="sidebar-toggle size-9 rounded-xl text-black/60 hover:bg-black/[0.06] hover:text-black dark:text-white/60 dark:hover:bg-white/[0.08] dark:hover:text-white"
+                            className="sidebar-toggle"
                             title="History"
                             aria-label="Open chat history"
                         >
@@ -168,9 +158,9 @@ export function ChatInterface({ initialMessages = [], initialSessionId, isOwner 
             </div>
             <div className={`relative z-10 mx-auto flex min-h-0 w-full max-w-4xl flex-1 flex-col overflow-hidden px-1 pt-14 md:px-4 ${!hasUserSentMessage ? 'justify-center pb-14' : 'pb-0'}`}>
                 {!hasUserSentMessage && (
-                    <motion.div initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }} className="flex-none px-4 pb-6 text-center sm:pb-7">
-                        <h1 className="text-balance text-[2.5rem] font-semibold leading-[1.2] tracking-[-0.05em] sm:text-5xl sm:leading-[1]">
-                            What can I help with?
+                    <motion.div initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }} className="flex-none px-4 pb-6 text-center sm:pb-7">
+                        <h1 className="app-title text-balance">
+                            Start a chat
                         </h1>
                     </motion.div>
                 )}
@@ -185,7 +175,7 @@ export function ChatInterface({ initialMessages = [], initialSessionId, isOwner 
                         />
                     </div>
                 )}
-                <motion.div initial={prefersReducedMotion || hasUserSentMessage ? false : { opacity: 0, y: 18, scale: 0.985 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.52, ease: [0.22, 1, 0.36, 1] }} className="flex-none px-2 py-4">
+                <motion.div initial={false} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.52, ease: [0.22, 1, 0.36, 1] }} className="flex-none px-2 py-4">
                     <ChatInput
                         input={input}
                         setInput={setInput}
@@ -201,7 +191,7 @@ export function ChatInterface({ initialMessages = [], initialSessionId, isOwner 
 
             </div>
             {!hasUserSentMessage && (
-                <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-black/[0.045] bg-[#f7f7f5]/70 py-1 text-center text-xs text-black/45 backdrop-blur-lg dark:border-white/[0.06] dark:bg-[#10100f]/70 dark:text-white/40">
+                <div className="app-footer-flow">
                     <div className="flex-none">
                         <AppsFooter />
                     </div>

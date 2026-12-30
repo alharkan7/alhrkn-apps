@@ -1024,13 +1024,13 @@ export function AnimatedChartViewer({ id, initialData, initialVersions = [] }: A
   );
 
   const renderChartControls = () => (
-    <div className="static z-10 mb-3 flex w-auto shrink-0 self-end items-center justify-end gap-0.5 rounded-xl border border-black/[0.08] bg-[#f7f7f5]/90 p-1 shadow-[0_4px_16px_rgba(25,25,24,0.08)] backdrop-blur-md dark:border-white/[0.1] dark:bg-[#10100f]/90 dark:shadow-[0_4px_16px_rgba(0,0,0,0.25)] md:absolute md:right-3 md:top-3 md:mb-0">
+    <div className="static z-10 mb-3 flex w-auto shrink-0 self-end items-center justify-end gap-0.5 rounded-full border bg-card p-1 md:absolute md:right-3 md:top-3 md:mb-0">
       <Button
         variant="ghost"
         size="icon"
         onClick={handleReplay}
         disabled={isRecording}
-        className="size-8 rounded-lg text-black/60 hover:bg-black/[0.06] hover:text-[#191918] dark:text-white/60 dark:hover:bg-white/[0.08] dark:hover:text-white"
+        className="size-11 md:size-9"
         title="Replay animation"
         aria-label="Replay animation"
       >
@@ -1041,7 +1041,7 @@ export function AnimatedChartViewer({ id, initialData, initialVersions = [] }: A
         variant="ghost"
         size="icon"
         onClick={() => setIsSidebarOpen(true)}
-        className="size-8 rounded-lg text-black/60 hover:bg-black/[0.06] hover:text-[#191918] dark:text-white/60 dark:hover:bg-white/[0.08] dark:hover:text-white"
+        className="size-11 md:size-9"
         title="Edit chart"
         aria-label="Edit chart"
       >
@@ -1051,15 +1051,15 @@ export function AnimatedChartViewer({ id, initialData, initialVersions = [] }: A
   );
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-[#f7f7f5] font-sans text-[#191918] dark:bg-[#10100f] dark:text-[#f2f2ef]">
+    <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-background font-sans text-foreground">
 
-      <div className="fixed left-0 right-0 top-0 z-50 border-b border-black/[0.06] bg-[#f7f7f5]/80 backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#10100f]/80">
+      <div className="fixed left-0 right-0 top-0 z-50 bg-background">
         <AppsHeader
           leftButton={(
             <Button
               variant="ghost"
               size="icon"
-              className="sidebar-toggle size-9 rounded-xl text-black/60 hover:bg-black/[0.06] hover:text-black dark:text-white/60 dark:hover:bg-white/[0.08] dark:hover:text-white"
+              className="sidebar-toggle"
               onClick={() => window.dispatchEvent(new Event('toggleAnimaChartHistorySidebar'))}
               aria-label="Open chart history"
             >
@@ -1070,7 +1070,7 @@ export function AnimatedChartViewer({ id, initialData, initialVersions = [] }: A
             <Link
               href="/animachart"
               title="Back to Motion Chart"
-              className="inline-flex items-center text-sm font-semibold tracking-[-0.01em] text-[#191918] no-underline transition-opacity hover:opacity-65 dark:text-[#f2f2ef]"
+              className="inline-flex items-center text-sm font-semibold tracking-[-0.01em] text-foreground no-underline transition-colors hover:text-muted-foreground"
             >
               Motion Chart
             </Link>
@@ -1212,7 +1212,7 @@ export function AnimatedChartViewer({ id, initialData, initialVersions = [] }: A
         </div>
       </div>
 
-      <div className="hidden md:block fixed bottom-0 left-0 right-0 py-1 px-0 text-center text-muted-foreground text-xs bg-background/60 backdrop-blur-md z-50 border-t border-border">
+      <div className="app-footer-flow">
         <AppsFooter />
       </div>
     </div>

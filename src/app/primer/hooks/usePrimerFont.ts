@@ -21,12 +21,9 @@ export const PRIMER_FONTS: PrimerFontOption[] = [
 const STORAGE_KEY = 'primer-font';
 
 export function usePrimerFont() {
-  const [index, setIndex] = useState(0);
-  const [mounted, setMounted] = useState(false);
+  const [index, setIndex] = useState<number | null>(null);
 
-  // Restore the user's last choice on mount.
   useEffect(() => {
-    setMounted(true);
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
       const found = PRIMER_FONTS.findIndex((font) => font.key === stored);
@@ -36,25 +33,25 @@ export function usePrimerFont() {
     }
   }, []);
 
-  // Reflect the active font on <html> so the lesson CSS can react.
   useEffect(() => {
-    document.documentElement.setAttribute('data-primer-font', PRIMER_FONTS[index].key);
-  }, [index]);
+    if (index === null) return;
 
-  // Only persist after the initial restore, so we never overwrite a saved
-  // preference with the default before reading it back.
-  useEffect(() => {
-    if (!mounted) return;
+    const root = document.documentElement;
+    const key = PRIMER_FONTS[index].key;
+    root.setAttribute('data-primer-font', key);
     try {
-      localStorage.setItem(STORAGE_KEY, PRIMER_FONTS[index].key);
+      localStorage.setItem(STORAGE_KEY, key);
     } catch {
       // Ignore.
     }
-  }, [index, mounted]);
+    return () => root.removeAttribute('data-primer-font');
+  }, [index]);
 
   const cycleFont = useCallback(() => {
-    setIndex((current) => (current + 1) % PRIMER_FONTS.length);
+    const lessonDefault = document.querySelector('[data-primer-default-font]')?.getAttribute('data-primer-default-font');
+    const defaultIndex = PRIMER_FONTS.findIndex((font) => font.key === lessonDefault);
+    setIndex((current) => ((current ?? Math.max(0, defaultIndex)) + 1) % PRIMER_FONTS.length);
   }, []);
 
-  return { font: PRIMER_FONTS[index], cycleFont, mounted };
+  return { font: index === null ? null : PRIMER_FONTS[index], cycleFont };
 }
